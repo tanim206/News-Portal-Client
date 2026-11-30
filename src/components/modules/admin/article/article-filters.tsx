@@ -2,17 +2,37 @@
 
 import { Search, X } from "lucide-react";
 
-import type { IArticleQueryParams, ArticleStatus } from "@/types";
+import { useGetAllCategories } from "@/hooks/category.hook";
+
+import type {
+  ArticleStatus,
+  IArticleQueryParams,
+  NewsType,
+} from "@/types";
 
 interface ArticleFiltersProps {
   filters: IArticleQueryParams;
   onChange: (filters: IArticleQueryParams) => void;
 }
 
+const newsTypes: NewsType[] = [
+  "REGULAR",
+  "BREAKING",
+  "FEATURE",
+  "ANALYSIS",
+  "INTERVIEW",
+  "REPORT",
+  "PHOTO",
+  "VIDEO",
+];
+
 export default function ArticleFilters({
   filters,
   onChange,
 }: ArticleFiltersProps) {
+  const { data: categoryData, isLoading: categoriesLoading } =
+    useGetAllCategories({ page: 1, limit: 100 });
+
   const updateFilter = (
     key: keyof IArticleQueryParams,
     value: string | boolean | undefined,
@@ -33,12 +53,14 @@ export default function ArticleFilters({
 
   const hasFilters = Boolean(
     filters.search ||
-    filters.status ||
-    filters.categoryId ||
-    filters.division ||
-    filters.district ||
-    filters.isBreaking !== undefined ||
-    filters.isFeatured !== undefined,
+      filters.status ||
+      filters.categoryId ||
+      filters.division ||
+      filters.district ||
+      filters.language ||
+      filters.newsType ||
+      filters.isBreaking !== undefined ||
+      filters.isFeatured !== undefined,
   );
 
   return (
@@ -49,8 +71,8 @@ export default function ArticleFilters({
 
           <input
             value={filters.search || ""}
-            onChange={(e) =>
-              updateFilter("search", e.target.value || undefined)
+            onChange={(event) =>
+              updateFilter("search", event.target.value || undefined)
             }
             placeholder="Search articles..."
             className="h-10 w-full rounded-lg border border-gray-200 pl-10 pr-3 text-sm outline-none focus:border-[#176B45] focus:ring-2 focus:ring-[#176B45]/10"
@@ -59,10 +81,10 @@ export default function ArticleFilters({
 
         <select
           value={filters.status || ""}
-          onChange={(e) =>
+          onChange={(event) =>
             updateFilter(
               "status",
-              (e.target.value || undefined) as ArticleStatus | undefined,
+              (event.target.value || undefined) as ArticleStatus | undefined,
             )
           }
           className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#176B45]"
@@ -75,13 +97,62 @@ export default function ArticleFilters({
         </select>
 
         <select
+          value={filters.categoryId || ""}
+          onChange={(event) =>
+            updateFilter("categoryId", event.target.value || undefined)
+          }
+          disabled={categoriesLoading}
+          className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#176B45]"
+        >
+          <option value="">
+            {categoriesLoading ? "Loading categories..." : "All Categories"}
+          </option>
+
+          {categoryData?.categories?.map((category) => (
+            <option key={category.categoryId} value={category.categoryId}>
+              {category.name}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={filters.newsType || ""}
+          onChange={(event) =>
+            updateFilter(
+              "newsType",
+              (event.target.value || undefined) as NewsType | undefined,
+            )
+          }
+          className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#176B45]"
+        >
+          <option value="">All News Types</option>
+          {newsTypes.map((type) => (
+            <option key={type} value={type}>
+              {type.charAt(0) + type.slice(1).toLowerCase()}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={filters.language || ""}
+          onChange={(event) =>
+            updateFilter("language", event.target.value || undefined)
+          }
+          className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#176B45]"
+        >
+          <option value="">All Languages</option>
+          <option value="bn">বাংলা</option>
+          <option value="en">English</option>
+        </select>
+
+        <select
           value={
             filters.isBreaking === undefined ? "" : String(filters.isBreaking)
           }
-          onChange={(e) =>
+          onChange={(event) =>
             updateFilter(
               "isBreaking",
-              e.target.value === "" ? undefined : e.target.value === "true",
+              event.target.value === "" ? undefined : event.target.value === "true",
             )
           }
           className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#176B45]"
@@ -95,10 +166,10 @@ export default function ArticleFilters({
           value={
             filters.isFeatured === undefined ? "" : String(filters.isFeatured)
           }
-          onChange={(e) =>
+          onChange={(event) =>
             updateFilter(
               "isFeatured",
-              e.target.value === "" ? undefined : e.target.value === "true",
+              event.target.value === "" ? undefined : event.target.value === "true",
             )
           }
           className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#176B45]"

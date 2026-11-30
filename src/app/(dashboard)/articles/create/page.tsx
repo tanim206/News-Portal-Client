@@ -8,7 +8,7 @@ export default function CreateArticlePage() {
     <div className="space-y-6 p-4 md:p-6">
       <div>
         <Link
-          href="/dashboard/administrator/articles"
+          href="/articles"
           className="mb-4 inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#176B45]"
         >
           <ArrowLeft className="h-4 w-4" />

@@ -83,15 +83,16 @@ export async function toggleCategoryStatus(
 
   return res as ICategoryResponse<ICategory>;
 }
-export async function getPublicCategories(): Promise<ICategory[]> {
+export async function getPublicCategories(
+  params?: ICategoryQueryParams,
+): Promise<ICategory[]> {
   const response = await apiClient<ICategoryResponse<ICategoryListResponse>>(
     "/categories",
     {
       method: "GET",
+      params: params as Record<string, string | number | undefined>,
     },
   );
-
-  console.log("Public Categories Response:", response);
 
   return response.data.data;
 }

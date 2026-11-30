@@ -7,6 +7,7 @@ import {
   createCategory,
   deleteCategory,
   getAllCategories,
+  getPublicCategories,
   getSingleCategory,
   toggleCategoryStatus,
   updateCategory,
@@ -43,6 +44,14 @@ export function useGetAllCategories(params?: ICategoryQueryParams) {
         totalPage: 0,
       },
     }),
+  });
+}
+
+// GET PUBLIC CATEGORIES (NAVBAR / PUBLIC PAGES)
+export function useGetPublicCategories() {
+  return useQuery({
+    queryKey: ["public-categories"],
+    queryFn: () => getPublicCategories({ page: 1, limit: 100 }),
   });
 }
 

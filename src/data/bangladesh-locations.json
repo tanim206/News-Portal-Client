@@ -1,0 +1,129 @@
+{
+  "country": {
+    "code": "BD",
+    "name": "Bangladesh",
+    "nameBn": "বাংলাদেশ"
+  },
+  "divisions": [
+    {
+      "id": "DHA",
+      "name": "Dhaka",
+      "nameBn": "ঢাকা",
+      "districts": [
+        { "id": "DHA", "name": "Dhaka", "nameBn": "ঢাকা" },
+        { "id": "FAR", "name": "Faridpur", "nameBn": "ফরিদপুর" },
+        { "id": "GAZ", "name": "Gazipur", "nameBn": "গাজীপুর" },
+        { "id": "GOP", "name": "Gopalganj", "nameBn": "গোপালগঞ্জ" },
+        { "id": "KIS", "name": "Kishoreganj", "nameBn": "কিশোরগঞ্জ" },
+        { "id": "MAD", "name": "Madaripur", "nameBn": "মাদারীপুর" },
+        { "id": "MAN", "name": "Manikganj", "nameBn": "মানিকগঞ্জ" },
+        { "id": "MUN", "name": "Munshiganj", "nameBn": "মুন্সিগঞ্জ" },
+        { "id": "NAR", "name": "Narayanganj", "nameBn": "নারায়ণগঞ্জ" },
+        { "id": "NSD", "name": "Narsingdi", "nameBn": "নরসিংদী" },
+        { "id": "RAJ", "name": "Rajbari", "nameBn": "রাজবাড়ী" },
+        { "id": "SHA", "name": "Shariatpur", "nameBn": "শরীয়তপুর" },
+        { "id": "TAN", "name": "Tangail", "nameBn": "টাঙ্গাইল" }
+      ]
+    },
+    {
+      "id": "CTG",
+      "name": "Chattogram",
+      "nameBn": "চট্টগ্রাম",
+      "districts": [
+        { "id": "BAN", "name": "Bandarban", "nameBn": "বান্দরবান" },
+        { "id": "BBA", "name": "Brahmanbaria", "nameBn": "ব্রাহ্মণবাড়িয়া" },
+        { "id": "CHA", "name": "Chandpur", "nameBn": "চাঁদপুর" },
+        { "id": "CTG", "name": "Chattogram", "nameBn": "চট্টগ্রাম" },
+        { "id": "COX", "name": "Cox's Bazar", "nameBn": "কক্সবাজার" },
+        { "id": "CUM", "name": "Cumilla", "nameBn": "কুমিল্লা" },
+        { "id": "FEN", "name": "Feni", "nameBn": "ফেনী" },
+        { "id": "KHG", "name": "Khagrachhari", "nameBn": "খাগড়াছড়ি" },
+        { "id": "LAX", "name": "Lakshmipur", "nameBn": "লক্ষ্মীপুর" },
+        { "id": "NOA", "name": "Noakhali", "nameBn": "নোয়াখালী" },
+        { "id": "RAN", "name": "Rangamati", "nameBn": "রাঙামাটি" }
+      ]
+    },
+    {
+      "id": "RAJ",
+      "name": "Rajshahi",
+      "nameBn": "রাজশাহী",
+      "districts": [
+        { "id": "BOG", "name": "Bogura", "nameBn": "বগুড়া" },
+        { "id": "CNA", "name": "Chapainawabganj", "nameBn": "চাঁপাইনবাবগঞ্জ" },
+        { "id": "JOY", "name": "Joypurhat", "nameBn": "জয়পুরহাট" },
+        { "id": "NAO", "name": "Naogaon", "nameBn": "নওগাঁ" },
+        { "id": "NAT", "name": "Natore", "nameBn": "নাটোর" },
+        { "id": "PAB", "name": "Pabna", "nameBn": "পাবনা" },
+        { "id": "RJS", "name": "Rajshahi", "nameBn": "রাজশাহী" },
+        { "id": "SIR", "name": "Sirajganj", "nameBn": "সিরাজগঞ্জ" }
+      ]
+    },
+    {
+      "id": "KHU",
+      "name": "Khulna",
+      "nameBn": "খুলনা",
+      "districts": [
+        { "id": "BAG", "name": "Bagerhat", "nameBn": "বাগেরহাট" },
+        { "id": "CHU", "name": "Chuadanga", "nameBn": "চুয়াডাঙ্গা" },
+        { "id": "JAS", "name": "Jashore", "nameBn": "যশোর" },
+        { "id": "JHE", "name": "Jhenaidah", "nameBn": "ঝিনাইদহ" },
+        { "id": "KHL", "name": "Khulna", "nameBn": "খুলনা" },
+        { "id": "KUS", "name": "Kushtia", "nameBn": "কুষ্টিয়া" },
+        { "id": "MAG", "name": "Magura", "nameBn": "মাগুরা" },
+        { "id": "MEH", "name": "Meherpur", "nameBn": "মেহেরপুর" },
+        { "id": "NAR", "name": "Narail", "nameBn": "নড়াইল" },
+        { "id": "SAT", "name": "Satkhira", "nameBn": "সাতক্ষীরা" }
+      ]
+    },
+    {
+      "id": "BAR",
+      "name": "Barishal",
+      "nameBn": "বরিশাল",
+      "districts": [
+        { "id": "BAR", "name": "Barguna", "nameBn": "বরগুনা" },
+        { "id": "BRS", "name": "Barishal", "nameBn": "বরিশাল" },
+        { "id": "BHO", "name": "Bhola", "nameBn": "ভোলা" },
+        { "id": "JHA", "name": "Jhalokathi", "nameBn": "ঝালকাঠি" },
+        { "id": "PAT", "name": "Patuakhali", "nameBn": "পটুয়াখালী" },
+        { "id": "PIR", "name": "Pirojpur", "nameBn": "পিরোজপুর" }
+      ]
+    },
+    {
+      "id": "SYL",
+      "name": "Sylhet",
+      "nameBn": "সিলেট",
+      "districts": [
+        { "id": "HAB", "name": "Habiganj", "nameBn": "হবিগঞ্জ" },
+        { "id": "MOU", "name": "Moulvibazar", "nameBn": "মৌলভীবাজার" },
+        { "id": "SUN", "name": "Sunamganj", "nameBn": "সুনামগঞ্জ" },
+        { "id": "SYL", "name": "Sylhet", "nameBn": "সিলেট" }
+      ]
+    },
+    {
+      "id": "RAN",
+      "name": "Rangpur",
+      "nameBn": "রংপুর",
+      "districts": [
+        { "id": "DIN", "name": "Dinajpur", "nameBn": "দিনাজপুর" },
+        { "id": "GAI", "name": "Gaibandha", "nameBn": "গাইবান্ধা" },
+        { "id": "KUR", "name": "Kurigram", "nameBn": "কুড়িগ্রাম" },
+        { "id": "LAL", "name": "Lalmonirhat", "nameBn": "লালমনিরহাট" },
+        { "id": "NIL", "name": "Nilphamari", "nameBn": "নীলফামারী" },
+        { "id": "PAN", "name": "Panchagarh", "nameBn": "পঞ্চগড়" },
+        { "id": "RNG", "name": "Rangpur", "nameBn": "রংপুর" },
+        { "id": "THA", "name": "Thakurgaon", "nameBn": "ঠাকুরগাঁও" }
+      ]
+    },
+    {
+      "id": "MYM",
+      "name": "Mymensingh",
+      "nameBn": "ময়মনসিংহ",
+      "districts": [
+        { "id": "JAM", "name": "Jamalpur", "nameBn": "জামালপুর" },
+        { "id": "MYM", "name": "Mymensingh", "nameBn": "ময়মনসিংহ" },
+        { "id": "NET", "name": "Netrokona", "nameBn": "নেত্রকোনা" },
+        { "id": "SHE", "name": "Sherpur", "nameBn": "শেরপুর" }
+      ]
+    }
+  ]
+}

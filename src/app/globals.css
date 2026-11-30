@@ -12,9 +12,10 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --font-sans: var(--font-geist-sans);
+  /* Typography */
+  --font-sans: var(--font-noto-serif-bengali);
+  --font-heading: var(--font-noto-serif-bengali);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
 
   /* Sidebar */
   --color-sidebar-ring: var(--sidebar-ring);
@@ -57,7 +58,7 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
-  /* Standard shadcn/ui Radius System */
+  /* Radius */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -234,6 +235,10 @@
   }
 }
 
+/* =========================================
+   UTILITIES
+========================================= */
+
 @layer utilities {
   .scrollbar-hide {
     -ms-overflow-style: none;
@@ -245,12 +250,9 @@
   }
 }
 
-@theme inline {
-  --font-sans: var(--font-hind-siliguri);
-  --font-mono: var(--font-geist-mono);
-}
-
-/* Breaking News Animation */
+/* =========================================
+   BREAKING NEWS ANIMATION
+========================================= */
 
 .breaking-news-track {
   animation: breaking-news-scroll 32.5s linear infinite;
@@ -287,9 +289,9 @@
   }
 }
 
-/*  article content */
-
-/* Article Details - Rich Content */
+/* =========================================
+   ARTICLE CONTENT
+========================================= */
 
 .article-body {
   color: #26352d;
@@ -395,6 +397,10 @@
 .article-body [style*="text-align: left"] {
   text-align: left;
 }
+
+/* =========================================
+   RESPONSIVE ARTICLE CONTENT
+========================================= */
 
 @media (max-width: 640px) {
   .article-body {

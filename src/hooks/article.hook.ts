@@ -6,11 +6,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createArticle,
   deleteArticle,
+  getAdminArticleById,
   getAllArticlesForAdmin,
   getAllPublishedArticles,
   getBreakingNews,
   getFeaturedArticles,
   getSinglePublishedArticle,
+  getSameCategoryRelatedArticles,
   updateArticle,
 } from "@/api/article.api";
 
@@ -33,6 +35,22 @@ function getErrorMessage(error: unknown): string {
     err?.message ||
     "Something went wrong. Please try again."
   );
+}
+
+function invalidateArticleQueries(
+  queryClient: ReturnType<typeof useQueryClient>,
+) {
+  const keys = [
+    ["admin-articles"],
+    ["published-articles"],
+    ["article"],
+    ["breaking-news"],
+    ["featured-articles"],
+  ];
+
+  keys.forEach((queryKey) => {
+    queryClient.invalidateQueries({ queryKey });
+  });
 }
 
 // GET ALL ARTICLES - ADMIN
@@ -71,6 +89,15 @@ export const useGetAllPublishedArticles = (
     }),
   });
 };
+// GET SINGLE ARTICLE FOR ADMIN EDIT
+export function useGetAdminArticle(articleId: string) {
+  return useQuery({
+    queryKey: ["admin-article", articleId],
+    queryFn: () => getAdminArticleById(articleId),
+    enabled: Boolean(articleId),
+  });
+}
+
 // GET SINGLE ARTICLE
 export const useSinglePublishedArticle = (articleId: string) => {
   return useQuery({
@@ -79,6 +106,19 @@ export const useSinglePublishedArticle = (articleId: string) => {
     enabled: Boolean(articleId),
   });
 };
+
+// GET SAME CATEGORY RELATED ARTICLES
+export function useGetSameCategoryRelatedArticles(
+  articleId: string,
+  limit = 3,
+) {
+  return useQuery({
+    queryKey: ["same-category-related", articleId, limit],
+    queryFn: () => getSameCategoryRelatedArticles(articleId, limit),
+    select: (res) => res.data ?? [],
+    enabled: Boolean(articleId),
+  });
+}
 
 // GET BREAKING NEWS
 export function useGetBreakingNews(limit = 10) {
@@ -113,13 +153,7 @@ export function useCreateArticle() {
         type: "success",
       });
 
-      queryClient.invalidateQueries({
-        queryKey: ["admin-articles"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["published-articles"],
-      });
+      invalidateArticleQueries(queryClient);
 
       router.push("/articles");
     },
@@ -156,28 +190,43 @@ export function useUpdateArticle() {
         type: "success",
       });
 
-      queryClient.invalidateQueries({
-        queryKey: ["admin-articles"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["published-articles"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["article"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["breaking-news"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["featured-articles"],
-      });
+      invalidateArticleQueries(queryClient);
 
       // Redirect to Admin Article Table
       router.push("/articles");
+    },
+
+    onError: (error) => {
+      toast.add({
+        title: "Update failed",
+        description: getErrorMessage(error),
+        type: "error",
+      });
+    },
+  });
+}
+
+// UPDATE ARTICLE FIELDS (table toggles, no redirect)
+export function useUpdateArticleFields() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      articleId,
+      payload,
+    }: {
+      articleId: string;
+      payload: IUpdateArticlePayload;
+    }) => updateArticle(articleId, payload),
+
+    onSuccess: (res) => {
+      toast.add({
+        title: "Article updated",
+        description: res.message || "Article updated successfully",
+        type: "success",
+      });
+
+      invalidateArticleQueries(queryClient);
     },
 
     onError: (error) => {
@@ -204,21 +253,7 @@ export function useDeleteArticle() {
         type: "success",
       });
 
-      queryClient.invalidateQueries({
-        queryKey: ["admin-articles"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["published-articles"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["breaking-news"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["featured-articles"],
-      });
+      invalidateArticleQueries(queryClient);
     },
 
     onError: (error) => {

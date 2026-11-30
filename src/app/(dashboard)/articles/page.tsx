@@ -7,6 +7,7 @@ import { FileText, Plus, RefreshCw } from "lucide-react";
 import {
   useDeleteArticle,
   useGetAllArticlesForAdmin,
+  useUpdateArticleFields,
 } from "@/hooks/article.hook";
 
 import ArticleFilters from "@/components/modules/admin/article/article-filters";
@@ -14,7 +15,11 @@ import ArticleTable from "@/components/modules/admin/article/article-table";
 import ArticlePagination from "@/components/modules/admin/article/article-pagination";
 import ArticleDeleteDialog from "@/components/modules/admin/article/article-delete-dialog";
 
-import type { IArticle, IArticleQueryParams } from "@/types";
+import type {
+  ArticleStatus,
+  IArticle,
+  IArticleQueryParams,
+} from "@/types";
 
 export default function ArticlesPage() {
   const [filters, setFilters] = useState<IArticleQueryParams>({
@@ -30,6 +35,32 @@ export default function ArticlesPage() {
     useGetAllArticlesForAdmin(filters);
 
   const deleteMutation = useDeleteArticle();
+  const updateFieldsMutation = useUpdateArticleFields();
+
+  const handleStatusChange = (
+    article: IArticle,
+    status: ArticleStatus,
+  ) => {
+    if (article.status === status) return;
+
+    updateFieldsMutation.mutate({
+      articleId: article.articleId,
+      payload: { status },
+    });
+  };
+
+  const handleFlagChange = (
+    article: IArticle,
+    flag: "isBreaking" | "isFeatured",
+    value: boolean,
+  ) => {
+    if (article[flag] === value) return;
+
+    updateFieldsMutation.mutate({
+      articleId: article.articleId,
+      payload: { [flag]: value },
+    });
+  };
 
   const handleDelete = () => {
     if (!selectedArticle) return;
@@ -132,6 +163,13 @@ export default function ArticlesPage() {
         <ArticleTable
           articles={articles}
           isLoading={isLoading}
+          updatingArticleId={
+            updateFieldsMutation.isPending
+              ? (updateFieldsMutation.variables?.articleId ?? null)
+              : null
+          }
+          onStatusChange={handleStatusChange}
+          onFlagChange={handleFlagChange}
           onDelete={(article) => {
             setSelectedArticle(article);
             setIsDeleteOpen(true);

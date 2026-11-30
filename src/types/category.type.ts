@@ -2,6 +2,7 @@ export interface ICategory {
   categoryId: string;
   name: string;
   slug: string;
+  sortOrder?: number;
   isActive: boolean;
   createdAt: string | Date;
   updatedAt: string | Date;

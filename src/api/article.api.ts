@@ -28,7 +28,10 @@ function createArticleFormData(
       return;
     }
 
-    if (Array.isArray(value)) {
+    if (
+      Array.isArray(value) ||
+      (typeof value === "object" && !(value instanceof File))
+    ) {
       formData.append(key, JSON.stringify(value));
       return;
     }
@@ -63,6 +66,19 @@ export async function getAllPublishedArticles(
   return res as IArticleResponse<IArticleListResponse>;
 }
 
+// GET SINGLE ARTICLE FOR ADMIN EDIT (ANY STATUS)
+export async function getAdminArticleById(
+  articleId: string,
+): Promise<IArticle> {
+  const response = await apiClient<{
+    success: boolean;
+    message: string;
+    data: IArticle;
+  }>(`/articles/admin/${encodeURIComponent(articleId)}`);
+
+  return response.data;
+}
+
 // GET SINGLE PUBLISHED ARTICLE
 export const getSinglePublishedArticle = async (
   articleId: string,
@@ -71,7 +87,7 @@ export const getSinglePublishedArticle = async (
     success: boolean;
     message: string;
     data: IArticle;
-  }>(`/articles/${articleId}`);
+  }>(`/articles/${encodeURIComponent(articleId)}`);
 
   return response.data;
 };
@@ -127,6 +143,19 @@ export async function updateArticle(
   });
 
   return res as IArticleResponse<IArticle>;
+}
+
+// GET SAME CATEGORY RELATED ARTICLES
+export async function getSameCategoryRelatedArticles(
+  articleId: string,
+  limit = 3,
+): Promise<IArticleResponse<IArticle[]>> {
+  const res = await apiClient(`/articles/${articleId}/related`, {
+    method: "GET",
+    params: { limit },
+  });
+
+  return res as IArticleResponse<IArticle[]>;
 }
 
 // DELETE ARTICLE

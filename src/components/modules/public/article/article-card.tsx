@@ -8,7 +8,7 @@ interface ArticleCardProps {
 
 export default function ArticleCard({ article }: ArticleCardProps) {
   return (
-    <article className="group overflow-hidden rounded-xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-lg">
+    <article className="group overflow-hidden border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-lg">
       <Link href={`/article/${article.articleId}`}>
         <div className="relative aspect-video overflow-hidden bg-gray-100">
           <img

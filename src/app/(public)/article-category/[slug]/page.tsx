@@ -18,6 +18,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
+  const decodedSlug = decodeURIComponent(slug);
 
-  return <CategoryPageContent slug={decodeURIComponent(slug)} />;
+  // `key` forces a fresh mount per category so pagination never
+  // carries over from the previously visited category page.
+  return (
+    <CategoryPageContent key={decodedSlug} slug={decodedSlug} />
+  );
 }

@@ -7,6 +7,8 @@ import Underline from "@tiptap/extension-underline";
 import Link from "@tiptap/extension-link";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
+import Image from "@tiptap/extension-image";
+import YouTube from "@tiptap/extension-youtube";
 
 import {
   Undo2,
@@ -23,21 +25,47 @@ import {
   ListOrdered,
   Link as LinkIcon,
   Unlink,
+  Heading2,
+  Heading3,
+  Pilcrow,
+  ImagePlus,
+  Video,
+  X,
 } from "lucide-react";
+
+import type { ArticleLanguage } from "@/types";
 
 interface ArticleContentEditorProps {
   value: string;
   onChange: (value: string) => void;
   error?: string;
+  language?: ArticleLanguage;
+}
+
+type MediaKind = "image" | "video";
+
+function normalizeUrl(input: string) {
+  const url = input.trim();
+  if (!url) return null;
+
+  try {
+    return new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`);
+  } catch {
+    return null;
+  }
 }
 
 export default function ArticleContentEditor({
   value,
   onChange,
   error,
+  language = "bn",
 }: ArticleContentEditorProps) {
   const [linkUrl, setLinkUrl] = useState("");
   const [showLinkInput, setShowLinkInput] = useState(false);
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaKind, setMediaKind] = useState<MediaKind>("image");
+  const [showMediaInput, setShowMediaInput] = useState(false);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -62,8 +90,21 @@ export default function ArticleContentEditor({
         alignments: ["left", "center", "right", "justify"],
       }),
 
+      Image.configure({
+        HTMLAttributes: { class: "article-content-image" },
+      }),
+
+      YouTube.configure({
+        width: 640,
+        height: 360,
+        HTMLAttributes: { class: "article-content-video" },
+      }),
+
       Placeholder.configure({
-        placeholder: "Write your full article content here...",
+        placeholder:
+          language === "bn"
+            ? "সম্পূর্ণ সংবাদ এখানে লিখুন..."
+            : "Write your full article content here...",
       }),
     ],
 
@@ -73,11 +114,13 @@ export default function ArticleContentEditor({
       attributes: {
         class:
           "article-editor-content min-h-[350px] px-5 py-4 text-[15px] leading-8 text-gray-800 focus:outline-none",
+        dir: language === "bn" ? "rtl" : "ltr",
+        lang: language,
       },
     },
 
-    onUpdate: ({ editor }) => {
-      onChange(editor.getHTML());
+    onUpdate: ({ editor: currentEditor }) => {
+      onChange(currentEditor.getHTML());
     },
   });
 
@@ -108,41 +151,45 @@ export default function ArticleContentEditor({
     } ${disabled ? "cursor-not-allowed opacity-30" : ""}`;
 
   const addLink = () => {
-    const url = linkUrl.trim();
-
-    if (!url) return;
-
-    try {
-      const parsedUrl = new URL(
-        /^https?:\/\//i.test(url) ? url : `https://${url}`,
-      );
-
-      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-        return;
-      }
-
-      editor
-        .chain()
-        .focus()
-        .extendMarkRange("link")
-        .setLink({ href: parsedUrl.href })
-        .run();
-
-      setLinkUrl("");
-      setShowLinkInput(false);
-    } catch {
-      // Keep the link input open when the URL is invalid.
+    const parsedUrl = normalizeUrl(linkUrl);
+    if (!parsedUrl || !["http:", "https:"].includes(parsedUrl.protocol)) {
+      return;
     }
+
+    editor
+      .chain()
+      .focus()
+      .extendMarkRange("link")
+      .setLink({ href: parsedUrl.href })
+      .run();
+
+    setLinkUrl("");
+    setShowLinkInput(false);
   };
 
-  const openLinkInput = () => {
-    const existingLink = editor.getAttributes("link").href || "";
+  const addMedia = () => {
+    const parsedUrl = normalizeUrl(mediaUrl);
+    if (!parsedUrl || !["http:", "https:"].includes(parsedUrl.protocol)) {
+      return;
+    }
 
-    setLinkUrl(existingLink);
-    setShowLinkInput(true);
+    if (mediaKind === "image") {
+      editor.chain().focus().setImage({ src: parsedUrl.href }).run();
+    } else {
+      editor.chain().focus().setYoutubeVideo({ src: parsedUrl.href }).run();
+    }
+
+    setMediaUrl("");
+    setShowMediaInput(false);
   };
 
-  const buttons = [
+  const plainText = editor.getText();
+  const characterCount = plainText.length;
+  const wordCount = plainText.trim()
+    ? plainText.trim().split(/\s+/).length
+    : 0;
+
+  const undoRedoButtons = [
     {
       label: "Undo",
       icon: Undo2,
@@ -167,7 +214,7 @@ export default function ArticleContentEditor({
     >
       {/* TOOLBAR */}
       <div className="flex flex-wrap items-center gap-1 border-b bg-gray-50 p-2">
-        {buttons.map(({ label, icon: Icon, action, disabled }) => (
+        {undoRedoButtons.map(({ label, icon: Icon, action, disabled }) => (
           <button
             key={label}
             type="button"
@@ -180,6 +227,46 @@ export default function ArticleContentEditor({
             <Icon size={16} />
           </button>
         ))}
+
+        <span className="mx-1 h-6 w-px bg-gray-200" />
+
+        <button
+          type="button"
+          title="Paragraph"
+          aria-label="Paragraph"
+          onClick={() => editor.chain().focus().setParagraph().run()}
+          className={toolbarButton(editor.isActive("paragraph"))}
+        >
+          <Pilcrow size={16} />
+        </button>
+
+        <button
+          type="button"
+          title="Heading 2"
+          aria-label="Heading 2"
+          onClick={() =>
+            editor.chain().focus().toggleHeading({ level: 2 }).run()
+          }
+          className={toolbarButton(
+            editor.isActive("heading", { level: 2 }),
+          )}
+        >
+          <Heading2 size={16} />
+        </button>
+
+        <button
+          type="button"
+          title="Heading 3"
+          aria-label="Heading 3"
+          onClick={() =>
+            editor.chain().focus().toggleHeading({ level: 3 }).run()
+          }
+          className={toolbarButton(
+            editor.isActive("heading", { level: 3 }),
+          )}
+        >
+          <Heading3 size={16} />
+        </button>
 
         <span className="mx-1 h-6 w-px bg-gray-200" />
 
@@ -293,7 +380,10 @@ export default function ArticleContentEditor({
           type="button"
           title="Insert Link"
           aria-label="Insert Link"
-          onClick={openLinkInput}
+          onClick={() => {
+            setLinkUrl(editor.getAttributes("link").href || "");
+            setShowLinkInput(true);
+          }}
           className={toolbarButton(editor.isActive("link"))}
         >
           <LinkIcon size={16} />
@@ -310,6 +400,32 @@ export default function ArticleContentEditor({
             <Unlink size={16} />
           </button>
         )}
+
+        <button
+          type="button"
+          title="Insert Photo"
+          aria-label="Insert Photo"
+          onClick={() => {
+            setMediaKind("image");
+            setShowMediaInput(true);
+          }}
+          className={toolbarButton(editor.isActive("image"))}
+        >
+          <ImagePlus size={16} />
+        </button>
+
+        <button
+          type="button"
+          title="Insert Video"
+          aria-label="Insert Video"
+          onClick={() => {
+            setMediaKind("video");
+            setShowMediaInput(true);
+          }}
+          className={toolbarButton(editor.isActive("youtube"))}
+        >
+          <Video size={16} />
+        </button>
       </div>
 
       {/* LINK INPUT */}
@@ -352,15 +468,71 @@ export default function ArticleContentEditor({
         </div>
       )}
 
+      {/* MEDIA INPUT */}
+      {showMediaInput && (
+        <div className="flex flex-wrap items-center gap-2 border-b bg-[#F5F8F5] p-3">
+          <select
+            value={mediaKind}
+            onChange={(event) => setMediaKind(event.target.value as MediaKind)}
+            className="h-9 rounded-md border border-gray-200 bg-white px-2 text-xs"
+          >
+            <option value="image">Photo URL</option>
+            <option value="video">YouTube URL</option>
+          </select>
+
+          <input
+            type="url"
+            value={mediaUrl}
+            onChange={(event) => setMediaUrl(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                addMedia();
+              }
+
+              if (event.key === "Escape") {
+                setShowMediaInput(false);
+              }
+            }}
+            placeholder={
+              mediaKind === "image"
+                ? "https://example.com/photo.jpg"
+                : "https://youtube.com/watch?v=..."
+            }
+            autoFocus
+            className="h-9 min-w-0 flex-1 rounded-md border border-gray-200 bg-white px-3 text-sm outline-none focus:border-[#176B45]"
+          />
+
+          <button
+            type="button"
+            onClick={addMedia}
+            className="h-9 rounded-md bg-[#176B45] px-4 text-xs font-semibold text-white hover:bg-[#104B34]"
+          >
+            Insert
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowMediaInput(false)}
+            aria-label="Close media input"
+            className="flex size-9 items-center justify-center rounded-md border text-gray-600 hover:bg-white"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
       {/* EDITOR */}
       <EditorContent editor={editor} />
 
       {/* FOOTER */}
       <div className="flex items-center justify-between border-t bg-gray-50 px-4 py-2">
-        <p className="text-xs text-gray-400">Rich Text Editor</p>
+        <p className="text-xs text-gray-400">
+          Rich Text Editor · {language === "bn" ? "বাংলা" : "English"}
+        </p>
 
         <p className="text-xs text-gray-400">
-          {editor.getText().length} characters
+          {wordCount} words · {characterCount} characters
         </p>
       </div>
     </div>

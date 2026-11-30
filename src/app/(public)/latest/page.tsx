@@ -13,20 +13,23 @@ export default function LatestArticlesPage() {
   const { data, isLoading } = useGetAllPublishedArticles({
     page,
     limit: 12,
+    sortBy: "latest",
   });
 
   const articles = data?.articles ?? [];
   const meta = data?.meta;
 
   return (
-    <main className="mx-auto max-w-7xl space-y-7 px-4 py-8 md:px-6">
+    <div className="space-y-7 py-2">
       <div className="border-b pb-5">
         <p className="text-sm font-semibold text-[#176B45]">NEWS & UPDATES</p>
 
-        <h1 className="mt-2 text-3xl font-bold text-gray-900">সর্বশেষ সংবাদ</h1>
+        <h1 className="mt-2 text-3xl font-bold text-gray-900">
+          সর্বশেষ সংবাদ
+        </h1>
 
         <p className="mt-2 text-sm text-gray-500">
-          সর্বশেষ প্রকাশিত সংবাদ ও প্রতিবেদন পড়ুন।
+          সর্বশেষ প্রকাশিত সংবাদ ও প্রতিবেদন পড়ুন।
         </p>
       </div>
 
@@ -41,6 +44,6 @@ export default function LatestArticlesPage() {
           onPageChange={setPage}
         />
       )}
-    </main>
+    </div>
   );
 }

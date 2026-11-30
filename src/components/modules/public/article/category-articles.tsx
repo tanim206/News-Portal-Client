@@ -67,7 +67,7 @@ export default function CategoryArticles() {
                   </Link>
                 </div>
 
-                <div className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-3">
                   {group.map((article) => (
                     <SmallArticleCard
                       key={article.articleId}

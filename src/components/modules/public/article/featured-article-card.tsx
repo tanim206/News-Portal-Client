@@ -7,7 +7,7 @@ interface Props {
 
 export default function FeaturedArticleCard({ article }: Props) {
   return (
-    <article className="group overflow-hidden bg-white">
+    <article className="group overflow-hidden bg-white p-6">
       <Link href={`/article/${article.articleId}`} className="block">
         <div className="relative aspect-[16/9] overflow-hidden bg-gray-100">
           <img
@@ -22,19 +22,22 @@ export default function FeaturedArticleCard({ article }: Props) {
         </div>
 
         <div className="pt-4">
-          <h2 className="text-xl font-bold leading-snug text-gray-900 transition-colors group-hover:text-[#176B45] md:text-2xl">
+          <h2 className="text-xl font-bold leading-snug text-gray-900 transition-colors group-hover:text-[#176B45] md:text-4xl">
             {article.title}
           </h2>
 
-          <p className="mt-3 line-clamp-3 text-sm leading-7 text-gray-600">
+          <p className="mt-3 line-clamp-3 text-lg leading-7 text-gray-600">
             {article.excerpt}
           </p>
 
-          <div className="mt-3 flex items-center gap-2 text-xs text-gray-500">
-            <span>{article.author?.fullName}</span>
-            <span>•</span>
+          <div className="mt-3  flex items-center gap-2 text-sm text-gray-500">
+           
             <time dateTime={article.createdAt}>
-              {new Date(article.createdAt).toLocaleDateString("bn-BD")}
+              {new Date(article.createdAt).toLocaleDateString("bn-BD", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
             </time>
           </div>
         </div>

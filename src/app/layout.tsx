@@ -1,16 +1,15 @@
-
 import type { Metadata } from "next";
-import { Hind_Siliguri, Geist_Mono } from "next/font/google";
+import { Noto_Serif_Bengali, Geist_Mono } from "next/font/google";
 
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Providers from "@/provider";
 import { Toaster } from "@/components/ui/toast";
 
-const hindSiliguri = Hind_Siliguri({
+const notoSerifBengali = Noto_Serif_Bengali({
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-hind-siliguri",
+  variable: "--font-noto-serif-bengali",
   display: "swap",
 });
 
@@ -40,16 +39,14 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function RootLayout({
-  children,
-}: LayoutProps<"/">) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="bn"
       className={cn(
         "h-full",
         "antialiased",
-        hindSiliguri.variable,
+        notoSerifBengali.variable,
         geistMono.variable,
       )}
     >
