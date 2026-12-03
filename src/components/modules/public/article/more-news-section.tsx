@@ -45,9 +45,7 @@ export default function MoreNewsSection({
     <section className="mt-10 border-t border-gray-200 pt-8">
       <div className="mb-5 flex items-end justify-between gap-4 border-b-2 border-[#176B45] pb-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#176B45]">
-            Explore More
-          </p>
+         
 
           <h2 className="mt-1 text-xl font-bold text-gray-900 md:text-2xl">
             {title}

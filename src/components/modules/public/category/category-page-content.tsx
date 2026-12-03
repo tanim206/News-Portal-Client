@@ -153,10 +153,7 @@ export default function CategoryPageContent({ categoryId, slug }: Props) {
     return (
       <div className="space-y-8">
         <div className="border-l-4 border-[#176B45] bg-[#F0F6F1] px-5 py-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#176B45]">
-            Category
-          </p>
-
+        
           <h1 className="mt-2 text-2xl font-bold text-gray-900">
             ক্যাটাগরি পাওয়া যায়নি
           </h1>
@@ -193,33 +190,16 @@ export default function CategoryPageContent({ categoryId, slug }: Props) {
   // PAGE
   // ============================================
   const totalPages = meta?.totalPages ?? 1;
-  const total = meta?.total ?? 0;
 
   return (
     <div className="space-y-8">
-      {/* ==========================================
-          CATEGORY HEADER / BADGE
-      ========================================== */}
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#176B45] pb-4">
-        <div className="flex items-center gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-[#176B45] text-white">
-            <Newspaper size={22} />
-          </span>
-
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#176B45]">
-              News Category
-            </p>
-
-            <h1 className="mt-1 text-2xl font-bold leading-tight text-gray-900 md:text-3xl">
-              {category.name}
-            </h1>
-          </div>
+      <header className="border-b-2 border-[#176B45]">
+        <div className="inline-flex items-stretch overflow-hidden bg-[#176B45]">
+          <h1 className="px-5 py-2.5 text-lg font-bold text-white sm:text-xl">
+            {category.name}
+          </h1>
+          <span className="w-2 bg-[#F59E0B]" aria-hidden="true" />
         </div>
-
-        <span className="rounded-full bg-[#EAF4EE] px-3.5 py-1.5 text-xs font-bold text-[#176B45]">
-          মোট সংবাদ: {total}
-        </span>
       </header>
 
       {/* ==========================================
@@ -240,17 +220,13 @@ export default function CategoryPageContent({ categoryId, slug }: Props) {
           </div>
         </div>
       ) : leadArticle ? (
-        <section className="grid gap-4 lg:grid-cols-3">
+        <section className="grid gap-2 bg-white p-2.5 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <LeadArticleCard article={leadArticle} />
           </div>
 
           {sideArticles.length > 0 && (
-            <div className="flex flex-col divide-y divide-gray-100 overflow-hidden border border-gray-200 bg-white">
-              <div className="bg-[#104B34] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F5C542]">
-                এই মুহূর্তে
-              </div>
-
+            <div className="flex flex-col">
               {sideArticles.map((article) => (
                 <ListArticleCard key={article.articleId} article={article} />
               ))}

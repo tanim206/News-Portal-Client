@@ -235,11 +235,10 @@ export default function NewsNavbar() {
   // ============================================
 
   return (
-    <header className="relative z-50 w-full bg-white text-[#26352D]">
+    <>
       {/* ========================================
-          TOP BAR
+          TOP BAR (Scrolls away)
       ======================================== */}
-
       <div className="hidden bg-[#104B34] text-white lg:block">
         <div className="mx-auto flex h-9 max-w-[1320px] items-center justify-between px-5">
           <p className="text-xs font-medium">{today || "আজকের তারিখ"}</p>
@@ -276,10 +275,9 @@ export default function NewsNavbar() {
       </div>
 
       {/* ========================================
-          BRAND HEADER
+          BRAND HEADER (Scrolls away)
       ======================================== */}
-
-      <div className="border-b border-gray-100">
+      <div className="border-b border-gray-100 bg-white text-[#26352D]">
         <div className="mx-auto flex min-h-[95px] max-w-[1320px] items-center justify-between gap-4 px-4 py-4 md:px-5">
           <Link
             href="/"
@@ -296,7 +294,7 @@ export default function NewsNavbar() {
               </h1>
 
               <p className="mt-2 text-[10px] font-semibold text-[#176B45] md:text-xs">
-                সত্য, ন্যায় ও নির্ভীক সংবাদ
+                সত্য, ন্যায় ও নির্ভীক সংবাদ
               </p>
             </div>
           </Link>
@@ -342,12 +340,11 @@ export default function NewsNavbar() {
       </div>
 
       {/* ========================================
-          DESKTOP NAVIGATION
+          DESKTOP NAVIGATION (STICKY ON SCROLL)
       ======================================== */}
-
       <nav
         aria-label="Main navigation"
-        className="hidden bg-[#176B45] text-white shadow-sm lg:block"
+        className="sticky top-0 z-50 hidden bg-[#176B45] text-white shadow-md lg:block"
       >
         <div className="mx-auto flex min-h-[50px] max-w-[1320px] items-stretch px-5">
           {/* HOME */}
@@ -456,10 +453,9 @@ export default function NewsNavbar() {
       </nav>
 
       {/* ========================================
-          MOBILE CATEGORY BAR
+          MOBILE CATEGORY BAR (STICKY ON SCROLL)
       ======================================== */}
-
-      <div className="border-b border-gray-200 bg-white lg:hidden">
+      <div className="sticky top-0 z-50 border-b border-gray-200 bg-white shadow-sm lg:hidden">
         <div className="flex items-center overflow-x-auto whitespace-nowrap">
           {NAVIGATION_GROUPS.map((group) => (
             <Link
@@ -486,9 +482,8 @@ export default function NewsNavbar() {
       </div>
 
       {/* ========================================
-          BREAKING NEWS
+          BREAKING NEWS (Scrolls away)
       ======================================== */}
-
       {!isLoading && breakingArticles.length > 0 && (
         <div className="mx-auto flex max-w-[1320px] items-stretch overflow-hidden border-b border-gray-200 bg-white">
           <div className="flex shrink-0 items-center gap-2 bg-[#F5C542] px-3 py-3 text-xs font-bold text-[#26352D] md:px-5 md:text-sm">
@@ -518,7 +513,6 @@ export default function NewsNavbar() {
       {/* ========================================
           MOBILE BACKDROP
       ======================================== */}
-
       {mobileMenuOpen && (
         <button
           type="button"
@@ -531,7 +525,6 @@ export default function NewsNavbar() {
       {/* ========================================
           MOBILE DRAWER
       ======================================== */}
-
       <aside
         aria-label="Mobile navigation"
         aria-hidden={!mobileMenuOpen}
@@ -650,6 +643,6 @@ export default function NewsNavbar() {
           </div>
         </div>
       </aside>
-    </header>
+    </>
   );
 }

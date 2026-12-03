@@ -10,7 +10,7 @@ export default function SmallArticleCard({ article }: Props) {
     <article className="group w-full">
       <Link
         href={`/article/${article.articleId}`}
-        className="block overflow-hidden border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#176B45]/30 hover:shadow-lg"
+        className="block overflow-hidden border border-gray-200 bg-white transition-all duration-300"
       >
         {/* Top Image */}
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-100">

@@ -1,4 +1,3 @@
-
 import NewsNavbar from "@/components/shared/Nabvar";
 import SiteFooter from "@/components/shared/footer";
 import GlobalArticleSidebar from "@/layout/global-article-sidebar";
@@ -11,7 +10,6 @@ interface PublicLayoutProps {
 export default function PublicLayout({ children }: PublicLayoutProps) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      {/* তোমার Existing Navbar এখানে থাকবে */}
       <NewsNavbar />
 
       <div className="mx-auto w-full max-w-[1400px] flex-1 px-4">
@@ -20,11 +18,12 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
           <main className="min-w-0 flex-1">{children}</main>
 
           {/* Global Right Sidebar (~25-30%) — সর্বশেষ / জনপ্রিয় */}
-          <GlobalArticleSidebar />
+          <aside className="w-full shrink-0 lg:sticky lg:top-[66px] lg:w-[320px]">
+            <GlobalArticleSidebar />
+          </aside>
         </div>
       </div>
 
-      {/* Brand + category links + contact / copyright */}
       <SiteFooter />
     </div>
   );
