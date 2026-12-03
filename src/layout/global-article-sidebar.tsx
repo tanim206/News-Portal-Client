@@ -56,26 +56,14 @@ export default function GlobalArticleSidebar({
     ? popularArticles
     : (popularData?.articles ?? []);
 
-  const isLoading =
-    activeTab === "latest" ? isLatestLoading : isPopularLoading;
+  const isLoading = activeTab === "latest" ? isLatestLoading : isPopularLoading;
 
   const articles = activeTab === "latest" ? latest : popular;
 
   return (
     <aside className="w-full lg:w-[320px] lg:shrink-0">
       <div className="lg:sticky lg:top-24">
-        {/* Advertisement */}
-        <div className="mb-5">
-          <div className="flex h-[180px] items-center justify-center border border-dashed border-gray-300 bg-gray-50">
-            <div className="text-center">
-              <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
-                Advertisement
-              </p>
-
-              <p className="mt-1 text-sm text-gray-400">300 × 180</p>
-            </div>
-          </div>
-        </div>
+        
 
         {/* Article Tabs — সর্বশেষ / জনপ্রিয় */}
         <div className="mb-5 overflow-hidden border border-gray-200 bg-white">
@@ -131,13 +119,7 @@ export default function GlobalArticleSidebar({
                     href={`/article/${article.articleId}`}
                     className="group flex gap-3 p-3 transition-colors hover:bg-[#F5F8F5]"
                   >
-                    {activeTab === "popular" && (
-                      <span className="w-6 shrink-0 pt-1 text-lg font-bold text-[#176B45]/40">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                    )}
-
-                    <div className="relative h-[68px] w-[88px] shrink-0 overflow-hidden rounded-md bg-gray-100">
+                    <div className="relative h-[68px] w-[88px] shrink-0 overflow-hidden bg-gray-100">
                       <Image
                         src={article.thumbnail}
                         alt={article.title}
@@ -179,7 +161,7 @@ export default function GlobalArticleSidebar({
         </div>
 
         {/* Promo card */}
-        <div className="mb-5 overflow-hidden rounded-lg bg-[#176B45] px-4 py-5 text-white">
+        <div className="mb-5 overflow-hidden  bg-[#176B45] px-4 py-5 text-white">
           <p className="text-sm font-bold">নিউজলেটার সাবস্ক্রাইব করুন</p>
 
           <p className="mt-1 text-xs leading-5 text-white/80">
@@ -188,7 +170,7 @@ export default function GlobalArticleSidebar({
 
           <Link
             href="/latest"
-            className="mt-3 inline-block rounded bg-[#F5C542] px-4 py-2 text-xs font-bold text-[#104B34] transition hover:bg-white"
+            className="mt-3 inline-block bg-[#F5C542] px-4 py-2 text-xs font-bold text-[#104B34] transition hover:bg-white"
           >
             শুরু করুন
           </Link>

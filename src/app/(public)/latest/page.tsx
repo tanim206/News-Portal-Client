@@ -19,18 +19,23 @@ export default function LatestArticlesPage() {
   const articles = data?.articles ?? [];
   const meta = data?.meta;
 
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <div className="space-y-7 py-2">
-      <div className="border-b pb-5">
-        <p className="text-sm font-semibold text-[#176B45]">NEWS & UPDATES</p>
-
-        <h1 className="mt-2 text-3xl font-bold text-gray-900">
-          সর্বশেষ সংবাদ
-        </h1>
-
-        <p className="mt-2 text-sm text-gray-500">
-          সর্বশেষ প্রকাশিত সংবাদ ও প্রতিবেদন পড়ুন।
-        </p>
+      <div className="mb-6">
+        {/* Banner Heading */}
+        <div className="border-b-2 border-[#176B45]">
+          <div className="inline-flex items-stretch overflow-hidden bg-[#176B45]">
+            <h1 className="px-5 py-2.5 text-lg font-bold text-white sm:text-xl">
+              সর্বশেষ সব সংবাদ
+            </h1>
+            <span className="w-2 bg-[#F59E0B]" aria-hidden="true" />
+          </div>
+        </div>
       </div>
 
       <ArticleGrid articles={articles} isLoading={isLoading} />
@@ -41,7 +46,7 @@ export default function LatestArticlesPage() {
           totalPages={meta.totalPages}
           total={meta.total}
           limit={meta.limit}
-          onPageChange={setPage}
+          onPageChange={handlePageChange}
         />
       )}
     </div>

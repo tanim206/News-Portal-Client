@@ -12,7 +12,7 @@ interface Props {
  */
 export default function LeadArticleCard({ article }: Props) {
   return (
-    <article className="group relative h-full min-h-[300px] overflow-hidden rounded-xl bg-[#104B34] sm:min-h-[380px]">
+    <article className="group relative h-full min-h-[300px] overflow-hidden bg-[#104B34] sm:min-h-[380px]">
       <Link
         href={`/article/${article.articleId}`}
         className="relative flex h-full min-h-[300px] flex-col justify-end sm:min-h-[380px]"
@@ -69,7 +69,7 @@ export default function LeadArticleCard({ article }: Props) {
             )}
           </div>
         </div>
-      </Link>
+      </Link> 
     </article>
   );
 }

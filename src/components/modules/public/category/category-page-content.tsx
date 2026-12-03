@@ -3,12 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Layers,
-  Newspaper,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Layers, Newspaper } from "lucide-react";
 
 import { useGetAllPublishedArticles } from "@/hooks/article.hook";
 import { getPublicCategories } from "@/api/category.api";
@@ -19,7 +14,8 @@ import SmallArticleCard from "@/components/modules/public/article/small-article-
 import { getAllCategoryLinks } from "@/lib/navigation";
 
 interface Props {
-  slug: string;
+  categoryId?: string;
+  slug?: string;
 }
 
 const PAGE_LIMIT = 12;
@@ -39,24 +35,13 @@ function getPageItems(current: number, total: number): (number | "…")[] {
 
   if (start > 2) items.push("…");
   for (let page = start; page <= end; page++) items.push(page);
-  if (end < total - 1) items.push("…");
-
-  items.push(total);
+  if (end < total - 1) items.push(total);
 
   return items;
 }
 
-export default function CategoryPageContent({ slug }: Props) {
-  const [page, setPage] = useState(1);
-
-  // A new category always starts on page 1.
-  useEffect(() => {
-    setPage(1);
-  }, [slug]);
-
-  // ============================================
-  // CATEGORIES (slug -> categoryId resolution)
-  // ============================================
+// Resolve category from either categoryId or slug
+function useCategory(categoryId?: string, slug?: string) {
   const {
     data: categories = [],
     isLoading: isCategoryLoading,
@@ -66,9 +51,27 @@ export default function CategoryPageContent({ slug }: Props) {
     queryFn: () => getPublicCategories(),
   });
 
-  const category = Array.isArray(categories)
-    ? categories.find((item) => item.slug === slug)
-    : undefined;
+  const category = categoryId
+    ? categories.find((item) => item.categoryId === categoryId)
+    : slug
+      ? categories.find((item) => item.slug === slug)
+      : undefined;
+
+  return { category, isCategoryLoading, isCategoryError };
+}
+
+export default function CategoryPageContent({ categoryId, slug }: Props) {
+  const [page, setPage] = useState(1);
+
+  // A new category always starts on page 1.
+  useEffect(() => {
+    setPage(1);
+  }, [categoryId, slug]);
+
+  const { category, isCategoryLoading, isCategoryError } = useCategory(
+    categoryId,
+    slug,
+  );
 
   // ============================================
   // ARTICLES FOR THIS CATEGORY
@@ -124,7 +127,10 @@ export default function CategoryPageContent({ slug }: Props) {
           <div className="h-[380px] animate-pulse bg-gray-100 lg:col-span-2" />
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="h-[118px] animate-pulse bg-gray-100" />
+              <div
+                key={index}
+                className="h-[118px] animate-pulse bg-gray-100"
+              />
             ))}
           </div>
         </div>
@@ -156,8 +162,8 @@ export default function CategoryPageContent({ slug }: Props) {
           </h1>
 
           <p className="mt-2 text-sm text-gray-600">
-            আপনি যে ক্যাটাগরিটি খুঁজছেন সেটি সাময়িকভাবে পাওয়া যাচ্ছে না।
-            নিচের যেকোনো বিভাগ থেকে পড়া চালিয়ে যান।
+            আপনি যে ক্যাটাগরি খুঁজছেন সেটি সাময়িকভাবে পাওয়া যাচ্ছে না। নিচের
+            যেকোনো বিভাগ থেকে পড়া চালিয়ে যান।
           </p>
         </div>
 
@@ -226,7 +232,10 @@ export default function CategoryPageContent({ slug }: Props) {
 
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="h-[118px] animate-pulse bg-gray-100" />
+              <div
+                key={index}
+                className="h-[118px] animate-pulse bg-gray-100"
+              />
             ))}
           </div>
         </div>
@@ -237,16 +246,13 @@ export default function CategoryPageContent({ slug }: Props) {
           </div>
 
           {sideArticles.length > 0 && (
-            <div className="flex flex-col divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white">
+            <div className="flex flex-col divide-y divide-gray-100 overflow-hidden border border-gray-200 bg-white">
               <div className="bg-[#104B34] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F5C542]">
                 এই মুহূর্তে
               </div>
 
               {sideArticles.map((article) => (
-                <ListArticleCard
-                  key={article.articleId}
-                  article={article}
-                />
+                <ListArticleCard key={article.articleId} article={article} />
               ))}
             </div>
           )}
@@ -281,29 +287,7 @@ export default function CategoryPageContent({ slug }: Props) {
           </p>
         </div>
       ) : (
-        <section>
-          <div className="mb-5 flex items-center justify-between border-b-2 border-[#176B45] pb-3">
-            <h2 className="text-lg font-bold text-gray-900 md:text-xl">
-              {category.name} এর সর্বশেষ সংবাদ
-            </h2>
-
-            <span className="text-xs font-semibold text-gray-500">
-              {page} / {Math.max(totalPages, 1)}
-            </span>
-          </div>
-
-          {gridArticles.length > 0 ? (
-            <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              {gridArticles.map((article) => (
-                <SmallArticleCard key={article.articleId} article={article} />
-              ))}
-            </div>
-          ) : (
-            <p className="rounded-lg border border-gray-200 bg-white py-8 text-center text-sm text-gray-500">
-              আর কোনো সংবাদ পাওয়া যায়নি।
-            </p>
-          )}
-        </section>
+        <section></section>
       )}
 
       {/* ==========================================

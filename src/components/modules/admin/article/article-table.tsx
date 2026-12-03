@@ -190,16 +190,13 @@ export default function ArticleTable({
 
                 <td className="px-4 py-4">
                   <div className="flex items-center justify-end gap-1">
-                    {article.status === "PUBLISHED" && (
-                      <Link
-                        href={`/article/${article.articleId}`}
-                        target="_blank"
-                        className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-[#176B45]"
-                        title="View article"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Link>
-                    )}
+                    <Link
+          href={`/articles/${article.articleId}`}
+          className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-[#176B45]"
+          title="View article details"
+        >
+          <Eye className="h-4 w-4" />
+        </Link>
 
                     <Link
                       href={`/articles/edit/${article.articleId}`}
