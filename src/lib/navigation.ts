@@ -22,6 +22,14 @@ export function getCategoryUrl(slug: string): string {
   return `/article-category/${encodeURIComponent(slug)}`;
 }
 
+export function getDivisionUrl(divisionSlug: string): string {
+  return `/division/${encodeURIComponent(divisionSlug)}`;
+}
+
+export function getDistrictUrl(divisionSlug: string, districtSlug: string): string {
+  return `/division/${encodeURIComponent(divisionSlug)}/${encodeURIComponent(districtSlug)}`;
+}
+
 export function getArticleUrl(identifier: string): string {
   return `/article/${encodeURIComponent(identifier)}`;
 }

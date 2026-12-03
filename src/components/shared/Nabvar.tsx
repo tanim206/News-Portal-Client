@@ -25,11 +25,54 @@ import {
 } from "@/data/navItem";
 
 // ============================================
-// CATEGORY URL
+// URL HELPERS
 // ============================================
+
+const DIVISION_SLUGS = [
+  "dhaka",
+  "chattogram",
+  "rajshahi",
+  "khulna",
+  "barishal",
+  "sylhet",
+  "rangpur",
+  "mymensingh",
+];
+
+const SYLHET_DISTRICT_SLUGS = [
+  "sylhet",
+  "moulvibazar",
+  "habiganj",
+  "sunamganj",
+];
 
 const getCategoryUrl = (slug: string) =>
   `/article-category/${encodeURIComponent(slug)}`;
+
+const getDivisionUrl = (divisionSlug: string) =>
+  `/division/${encodeURIComponent(divisionSlug)}`;
+
+const getDistrictUrl = (divisionSlug: string, districtSlug: string) =>
+  `/division/${encodeURIComponent(divisionSlug)}/${encodeURIComponent(districtSlug)}`;
+
+function getNavLinkHref(category: Category, parentSlug?: string): string {
+  const slug = category.slug ?? "";
+
+  // যদি প্যারেন্ট "sylhet-division" বা "sylhet" হয় এবং স্লাগটি সিলেটের জেলার মধ্যে পড়ে
+  if (
+    (parentSlug === "sylhet-division" || parentSlug === "sylhet") &&
+    SYLHET_DISTRICT_SLUGS.includes(slug)
+  ) {
+    return getDistrictUrl("sylhet", slug);
+  }
+
+  // যদি এটি বাংলাদেশের ৮টি বিভাগের একটি হয় (সারা দেশ ড্রপডাউনের ভেতরে)
+  if (DIVISION_SLUGS.includes(slug)) {
+    return getDivisionUrl(slug);
+  }
+
+  return getCategoryUrl(slug);
+}
 
 // ============================================
 // BANGLA DATE
@@ -49,14 +92,29 @@ function getBanglaDate() {
 // CHECK CATEGORY ACTIVE
 // ============================================
 
-function isCategoryTreeActive(category: Category, pathname: string): boolean {
-  if (pathname === getCategoryUrl(category.slug)) {
+function isCategoryTreeActive(
+  category: Category,
+  pathname: string,
+  parentSlug?: string,
+): boolean {
+  const targetUrl = getNavLinkHref(category, parentSlug);
+
+  if (pathname === targetUrl) {
+    return true;
+  }
+
+  if (
+    category.slug &&
+    DIVISION_SLUGS.includes(category.slug) &&
+    pathname.startsWith(`/division/${encodeURIComponent(category.slug)}/`)
+  ) {
     return true;
   }
 
   return (
-    category.children?.some((child) => isCategoryTreeActive(child, pathname)) ??
-    false
+    category.children?.some((child) =>
+      isCategoryTreeActive(child, pathname, category.slug),
+    ) ?? false
   );
 }
 
@@ -67,21 +125,23 @@ function isCategoryTreeActive(category: Category, pathname: string): boolean {
 function DesktopCategoryItems({
   categories,
   pathname,
+  parentSlug,
 }: {
   categories: Category[];
   pathname: string;
+  parentSlug?: string;
 }) {
   return (
     <>
       {categories.map((category) => {
         const hasChildren = Boolean(category.children?.length);
-        const active = isCategoryTreeActive(category, pathname);
+        const active = isCategoryTreeActive(category, pathname, parentSlug);
 
         return (
           <div key={category.slug} className="group/sub relative">
             <div className="flex items-center justify-between">
               <Link
-                href={getCategoryUrl(category.slug)}
+                href={getNavLinkHref(category, parentSlug)}
                 className={`flex min-h-10 flex-1 items-center justify-between gap-3 px-4 text-sm transition hover:bg-[#F0F6F1] hover:text-[#176B45] ${
                   active ? "bg-[#F0F6F1] font-bold text-[#176B45]" : ""
                 }`}
@@ -98,6 +158,7 @@ function DesktopCategoryItems({
                 <DesktopCategoryItems
                   categories={category.children!}
                   pathname={pathname}
+                  parentSlug={category.slug}
                 />
               </div>
             )}
@@ -179,22 +240,24 @@ export default function NewsNavbar() {
     categories: Category[],
     parentKey = "",
     level = 0,
+    parentSlug?: string,
   ) => {
     return categories.map((category) => {
       const key = parentKey ? `${parentKey}/${category.slug}` : category.slug;
 
       const hasChildren = Boolean(category.children?.length);
       const expanded = openMobileCategory === key;
+      const linkHref = getNavLinkHref(category, parentSlug);
 
       return (
         <div key={key} className="border-b border-gray-100">
           <div className="flex min-h-11 items-center">
             <Link
-              href={getCategoryUrl(category.slug)}
+              href={linkHref}
               onClick={closeMobileMenu}
               style={{ paddingLeft: `${16 + level * 18}px` }}
               className={`flex-1 py-3 text-sm text-[#34443A] ${
-                isCategoryTreeActive(category, pathname)
+                isCategoryTreeActive(category, pathname, parentSlug)
                   ? "font-bold text-[#176B45]"
                   : "font-medium"
               }`}
@@ -222,7 +285,12 @@ export default function NewsNavbar() {
 
           {hasChildren && expanded && (
             <div className="border-t border-gray-100 bg-[#F5F8F5] py-1">
-              {renderMobileCategories(category.children!, key, level + 1)}
+              {renderMobileCategories(
+                category.children!,
+                key,
+                level + 1,
+                category.slug,
+              )}
             </div>
           )}
         </div>
@@ -237,7 +305,7 @@ export default function NewsNavbar() {
   return (
     <>
       {/* ========================================
-          TOP BAR (Scrolls away)
+          TOP BAR
       ======================================== */}
       <div className="hidden bg-[#104B34] text-white lg:block">
         <div className="mx-auto flex h-9 max-w-[1320px] items-center justify-between px-5">
@@ -275,7 +343,7 @@ export default function NewsNavbar() {
       </div>
 
       {/* ========================================
-          BRAND HEADER (Scrolls away)
+          BRAND HEADER
       ======================================== */}
       <div className="border-b border-gray-100 bg-white text-[#26352D]">
         <div className="mx-auto flex min-h-[95px] max-w-[1320px] items-center justify-between gap-4 px-4 py-4 md:px-5">
@@ -340,7 +408,7 @@ export default function NewsNavbar() {
       </div>
 
       {/* ========================================
-          DESKTOP NAVIGATION (STICKY ON SCROLL)
+          DESKTOP NAVIGATION (STICKY)
       ======================================== */}
       <nav
         aria-label="Main navigation"
@@ -394,6 +462,7 @@ export default function NewsNavbar() {
                       <DesktopCategoryItems
                         categories={group.children!}
                         pathname={pathname}
+                        parentSlug={group.slug}
                       />
                     </div>
                   )}
@@ -453,7 +522,7 @@ export default function NewsNavbar() {
       </nav>
 
       {/* ========================================
-          MOBILE CATEGORY BAR (STICKY ON SCROLL)
+          MOBILE CATEGORY BAR (STICKY)
       ======================================== */}
       <div className="sticky top-0 z-50 border-b border-gray-200 bg-white shadow-sm lg:hidden">
         <div className="flex items-center overflow-x-auto whitespace-nowrap">
@@ -482,7 +551,7 @@ export default function NewsNavbar() {
       </div>
 
       {/* ========================================
-          BREAKING NEWS (Scrolls away)
+          BREAKING NEWS
       ======================================== */}
       {!isLoading && breakingArticles.length > 0 && (
         <div className="mx-auto flex max-w-[1320px] items-stretch overflow-hidden border-b border-gray-200 bg-white">
