@@ -39,12 +39,7 @@ const DIVISION_SLUGS = [
   "mymensingh",
 ];
 
-const SYLHET_DISTRICT_SLUGS = [
-  "sylhet",
-  "moulvibazar",
-  "habiganj",
-  "sunamganj",
-];
+const SYLHET_DISTRICT_SLUGS = ["sylhet", "moulvibazar", "habiganj", "sunamganj"];
 
 const getCategoryUrl = (slug: string) =>
   `/article-category/${encodeURIComponent(slug)}`;

@@ -204,8 +204,15 @@
 ========================================= */
 
 @layer base {
-  * {
+  *,
+  *::before,
+  *::after {
     @apply border-border outline-ring/50;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
   }
 
   html {
@@ -255,6 +262,9 @@
 ========================================= */
 
 .breaking-news-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
   animation: breaking-news-scroll 32.5s linear infinite;
 }
 
@@ -264,11 +274,11 @@
 
 @keyframes breaking-news-scroll {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 

@@ -122,18 +122,18 @@ export default function DivisionPage({ params }: Props) {
       <div className="space-y-8">
         <div className="border-l-4 border-[#176B45] bg-[#F0F6F1] px-5 py-6">
           <h1 className="mt-2 text-2xl font-bold text-gray-900">
-            বিভাগ পাওয়া যায়নি
+            এই বিভাগে কোনো প্রকার সংবাদ প্রকাশিত হয়নি
           </h1>
 
           <p className="mt-2 text-sm text-gray-600">
-            আপনি যে বিভাগ খুঁজছেন সেটি সাময়িকভাবে পাওয়া যাচ্ছে না। নিচের
-            যেকোনো বিভাগ থেকে পড়া চালিয়ে যান।
+            আপনি যে বিভাগটি খুঁজছেন, বর্তমানে সেখানে কোনো সংবাদ যুক্ত করা হয়নি
+            ।
           </p>
         </div>
 
         <MoreNewsSection
           title="আরও পড়ুন"
-          subtitle={`${decodedDivision} ছাড়া বিভিন্ন বিভাগের সর্বশেষ`}
+          // subtitle={`${decodedDivision} ছাড়া বিভিন্ন বিভাগের সর্বশেষ`}
           articles={otherDivisionArticles}
           isLoading={isCrossCategoryLoading}
           viewAllHref="/latest"
@@ -199,10 +199,7 @@ export default function DivisionPage({ params }: Props) {
           <div className="flex flex-wrap items-center justify-center gap-1.5">
             {getPageItems(page, totalPages).map((item) =>
               item === "…" ? (
-                <span
-                  key={item}
-                  className="px-1.5 text-sm text-gray-400"
-                >
+                <span key={item} className="px-1.5 text-sm text-gray-400">
                   …
                 </span>
               ) : (
