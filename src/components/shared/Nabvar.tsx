@@ -23,6 +23,7 @@ import {
   QUICK_LINKS,
   SOCIAL_LINKS,
 } from "@/data/navItem";
+import Image from "next/image";
 
 // ============================================
 // URL HELPERS
@@ -39,7 +40,12 @@ const DIVISION_SLUGS = [
   "mymensingh",
 ];
 
-const SYLHET_DISTRICT_SLUGS = ["sylhet", "moulvibazar", "habiganj", "sunamganj"];
+const SYLHET_DISTRICT_SLUGS = [
+  "sylhet",
+  "moulvibazar",
+  "habiganj",
+  "sunamganj",
+];
 
 const getCategoryUrl = (slug: string) =>
   `/article-category/${encodeURIComponent(slug)}`;
@@ -344,26 +350,21 @@ export default function NewsNavbar() {
         <div className="mx-auto flex min-h-[95px] max-w-[1320px] items-center justify-between gap-4 px-4 py-4 md:px-5">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-3"
-            aria-label="সংবাদচিত্র হোম"
+            className="flex shrink-0 items-center"
+            aria-label="সকলবার্তা হোম"
           >
-            <div className="flex size-11 items-center justify-center rounded-md bg-[#176B45] text-white md:size-[54px]">
-              <Newspaper size={30} />
-            </div>
-
-            <div>
-              <h1 className="text-2xl font-bold leading-none text-[#172D24] md:text-3xl">
-                সংবাদচিত্র
-              </h1>
-
-              <p className="mt-2 text-[10px] font-semibold text-[#176B45] md:text-xs">
-                সত্য, ন্যায় ও নির্ভীক সংবাদ
-              </p>
-            </div>
+            <Image
+              src="/images/logo.png"
+              alt="সকলবার্তা - প্রতিদিনের সব খবর এখানেই"
+              width={340}
+              height={100}
+              priority
+              className="h-auto w-[220px] object-contain md:w-[280px]"
+            />
           </Link>
 
           {/* ADVERTISEMENT */}
-          <div className="hidden h-[76px] w-full max-w-[560px] items-center justify-center gap-5 rounded-md bg-[#176B45] px-5 text-white md:flex">
+          <div className="hidden h-[76px] w-full max-w-[560px] items-center justify-center gap-5 bg-[#176B45] px-5 text-white md:flex">
             <div className="text-center">
               <p className="text-lg font-bold">বিজ্ঞাপন দিতে যোগাযোগ করুন</p>
 

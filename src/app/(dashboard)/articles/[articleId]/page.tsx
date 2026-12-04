@@ -1,63 +1,124 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useParams } from "next/navigation";
-import { Eye, Loader2, ArrowLeft } from "lucide-react";
+import { useParams } from "next/navigation";
+import {
+  ArrowLeft,
+  Calendar,
+  Edit3,
+  Eye,
+  FileText,
+  Flame,
+  Globe,
+  Image as ImageIcon,
+  Layers,
+  Loader2,
+  MapPin,
+  Share2,
+  Star,
+  Tag,
+  User,
+  Video,
+} from "lucide-react";
 
 import { useGetAdminArticle } from "@/hooks/article.hook";
 
 import type { IArticle } from "@/types";
 
 interface ArticleDetailsPageProps {
-  params: Promise<{
+  params?: Promise<{
     articleId: string;
   }>;
 }
 
-// Compute status badge class string
-const getStatusBadgeClass = (status: string) => {
-  if (status === "PUBLISHED") return "bg-green-100 text-green-800";
-  if (status === "PENDING") return "bg-yellow-100 text-yellow-800";
-  if (status === "DRAFT") return "bg-blue-100 text-blue-800";
-  return "bg-red-100 text-red-800";
+function toBanglaNumber(value: number | string | undefined | null): string {
+  const num = Number(value ?? 0);
+  if (Number.isNaN(num)) return "০";
+  return new Intl.NumberFormat("bn-BD", {
+    useGrouping: false,
+  }).format(num);
+}
+
+function formatBanglaDateTime(dateValue?: string | Date | null): string {
+  if (!dateValue) return "—";
+  const date = new Date(dateValue);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("bn-BD", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date);
+}
+
+const getStatusBadgeStyle = (status: string) => {
+  if (status === "PUBLISHED") {
+    return {
+      label: "প্রকাশিত",
+      className: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    };
+  }
+  if (status === "PENDING") {
+    return {
+      label: "অপেক্ষমাণ",
+      className: "border-amber-200 bg-amber-50 text-amber-800",
+    };
+  }
+  if (status === "DRAFT") {
+    return {
+      label: "খসড়া",
+      className: "border-sky-200 bg-sky-50 text-sky-800",
+    };
+  }
+  return {
+    label: "আর্কাইভড",
+    className: "border-rose-200 bg-rose-50 text-rose-800",
+  };
 };
 
-export default function ArticleDetailsPage({
-  params,
-}: ArticleDetailsPageProps) {
+export default function ArticleDetailsPage(_props: ArticleDetailsPageProps) {
   const { articleId } = useParams() as { articleId: string };
-  const router = useRouter();
 
   const { data: article, isLoading, isError } = useGetAdminArticle(articleId);
 
   if (isLoading) {
     return (
-      <div className="flex min-h-64 items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-[#176B45]" />
+      <div className="flex min-h-72 flex-col items-center justify-center gap-3 p-6">
+        <Loader2 className="h-8 w-8 animate-spin text-[#176B45]" />
+        <p className="text-sm font-medium text-[#68766d]">
+          সংবাদের বিস্তারিত তথ্য লোড হচ্ছে...
+        </p>
       </div>
     );
   }
 
   if (isError || !article) {
     return (
-      <div className="p-6">
-        <h2 className="text-lg font-semibold text-gray-900">
-          Article not found
-        </h2>
-        <p className="mt-1 text-sm text-gray-500">
-          The article could not be loaded. It may have been deleted or archived.
-        </p>
-        <Link
-          href="/dashboard/articles"
-          className="mt-4 inline-block text-sm font-medium text-[#176B45]"
-        >
-          Back to Articles
-        </Link>
+      <div className="p-4 md:p-6">
+        <div className="mx-auto max-w-xl rounded-xl border border-[#dfe7e0] bg-white p-8 text-center shadow-2xs">
+          <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+            <FileText className="size-6" />
+          </div>
+          <h2 className="text-xl font-bold text-[#172D24]">
+            সংবাদটি পাওয়া যায়নি
+          </h2>
+          <p className="mt-2 text-sm text-[#68766d]">
+            কাঙ্ক্ষিত সংবাদটি লোড করা সম্ভব হয়নি। এটি হয়তো মুছে ফেলা হয়েছে বা
+            আর্কাইভ করা হয়েছে।
+          </p>
+          <div className="mt-6 flex justify-center">
+            <Link
+              href="/articles"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#176B45] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#104B34]"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              সংবাদ তালিকায় ফিরুন
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
 
-  // Safely extract article data with fallbacks
   const safeArticle: IArticle = {
     articleId: article.articleId,
     title: article.title,
@@ -96,296 +157,436 @@ export default function ArticleDetailsPage({
     updatedAt: article.updatedAt,
   };
 
-  // Compute status badge class once
-  const statusBadgeClass = getStatusBadgeClass(safeArticle.status);
-
-  // Gallery images - ensure non-null array
+  const statusBadge = getStatusBadgeStyle(safeArticle.status);
   const galleryImages = safeArticle.gallery ?? [];
+  const uniqueTags = safeArticle.tags.filter(
+    (tag: string, index: number, self: string[]) => self.indexOf(tag) === index,
+  );
+  const activeSocialLinks =
+    safeArticle.socialLinks && typeof safeArticle.socialLinks === "object"
+      ? Object.entries(safeArticle.socialLinks).filter(
+          ([_, url]) => typeof url === "string" && url.trim().length > 0,
+        )
+      : [];
 
   return (
     <div className="space-y-6 p-4 md:p-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-        <Link
-          href="/articles"
-          className="mb-4 sm:mb-0 inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#176B45]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Articles
-        </Link>
-
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-          Article Details
-        </h1>
-      </div>
-
-      {/* Article Header - basic info */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-        <div>
-          <p className="text-sm text-gray-500">Article ID</p>
-          <p className="mt-1 font-mono text-gray-900">{safeArticle.articleId}</p>
+      {/* Top Bar */}
+      <div className="flex flex-col gap-4 rounded-xl border border-[#dfe7e0] bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between md:px-6">
+        <div className="space-y-1">
+          <Link
+            href="/articles"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#176B45] transition hover:text-[#104B34]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            সকল সংবাদের তালিকায় ফিরুন
+          </Link>
+          <h1 className="text-xl font-bold text-[#172D24] sm:text-2xl">
+            সংবাদের বিস্তারিত তথ্য
+          </h1>
         </div>
 
-        <div>
-          <p className="text-sm text-gray-500">Views</p>
-          <p className="mt-1 font-medium text-gray-900">{safeArticle.views.toLocaleString()}</p>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span
+            className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold ${statusBadge.className}`}
+          >
+            {statusBadge.label}
+          </span>
+
+          <Link
+            href={`/articles/edit/${safeArticle.articleId}`}
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#176B45] px-4 text-sm font-semibold text-white transition hover:bg-[#104B34]"
+          >
+            <Edit3 className="h-4 w-4" />
+            সম্পাদনা করুন
+          </Link>
         </div>
       </div>
 
-      {/* Status & Flags */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
-        <div>
-          <p className="text-xs text-gray-500">Status</p>
-          <p className="mt-1 font-medium {statusBadgeClass}">
-            {safeArticle.status}
+      {/* Quick Summary Cards */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-xl border border-[#dfe7e0] bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-medium text-[#68766d]">
+            <span>মোট পাঠক</span>
+            <Eye className="h-4 w-4 text-[#176B45]" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-[#172D24]">
+            {toBanglaNumber(safeArticle.views)}
           </p>
         </div>
 
-        <div>
-          <p className="text-xs text-gray-500">News Type</p>
-          <p className="mt-1 font-medium text-gray-900">
-            {safeArticle.newsType}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-gray-500">Language</p>
-          <p className="mt-1 font-medium text-gray-900">{safeArticle.language}</p>
-        </div>
-
-        <div>
-          <p className="text-xs text-gray-500">Priority</p>
-          <p className="mt-1 font-medium text-gray-900">{safeArticle.priority}</p>
-        </div>
-      </div>
-
-      {/* Breaking & Featured Flags */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-        <div>
-          <p className="text-xs text-gray-500">Breaking</p>
-          <p className="mt-1 rounded-full bg-red-100 text-red-800 px-2 py-1 text-xs font-medium">
-            {safeArticle.isBreaking ? "Yes" : "No"}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-gray-500">Featured</p>
-          <p className="mt-1 rounded-full bg-amber-100 text-amber-800 px-2 py-1 text-xs font-medium">
-            {safeArticle.isFeatured ? "Yes" : "No"}
-          </p>
-        </div>
-      </div>
-
-      {/* Basic & Editorial Info */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div>
-          <p className="text-sm text-gray-500">Title</p>
-          <p className="mt-1 text-2xl font-bold text-gray-900">{safeArticle.title}</p>
-
-          {safeArticle.subtitle && (
-            <p className="mt-2 text-sm text-gray-600">{safeArticle.subtitle}</p>
-          )}
-        </div>
-
-        <div>
-          <p className="text-sm text-gray-500">Excerpt</p>
-          <p className="mt-1 text-gray-700 line-clamp-3">{safeArticle.excerpt}</p>
-        </div>
-      </div>
-
-      {/* Categories & Location */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div>
-          <p className="text-sm text-gray-500">Primary Category</p>
-          {safeArticle.category?.name ? (
-            <div className="mt-1 flex items-center gap-2">
-              <span className="inline-flex rounded-md bg-blue-100 text-blue-800 text-xs font-medium">
-                {safeArticle.category?.name}
-              </span>
-              <span className="text-xs text-blue-600">{safeArticle.category?.slug}</span>
-            </div>
-          ) : (
-            <span className="text-gray-500">—</span>
-          )}
-        </div>
-
-        <div>
-          <p className="text-sm text-gray-500">Division / District / Upazila</p>
-          <p className="mt-1 text-gray-700">
-            {safeArticle.division || "—"} /
-            {safeArticle.district || "—"} /
-            {safeArticle.upazila || "—"}
-          </p>
-
-          {safeArticle.address && (
-            <p className="mt-2 text-sm text-gray-600">Address: {safeArticle.address}</p>
-          )}
-        </div>
-      </div>
-
-      {/* Credits & Social Links */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        <div>
-          <p className="text-sm text-gray-500">Author</p>
-          <p className="mt-1 font-medium text-gray-900">
-            {safeArticle.author?.fullName || "—"}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-sm text-gray-500">Reporter</p>
-          <p className="mt-1 text-gray-700">{safeArticle.reporterName || "—"}</p>
-        </div>
-
-        <div>
-          <p className="text-sm text-gray-500">Editor</p>
-          <p className="mt-1 text-gray-700">{safeArticle.editorName || "—"}</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
-        <div>
-          <p className="text-xs text-gray-500">Source</p>
-          <p className="mt-1 text-gray-700">{safeArticle.source || "—"}</p>
-        </div>
-
-        <div>
-          <p className="text-xs text-gray-500">Social Links</p>
-          {safeArticle.socialLinks && typeof safeArticle.socialLinks === "object"
-            ? Object.entries(safeArticle.socialLinks)
-                .filter(([_, url]) => typeof url === "string" && url.trim().length > 0)
-                .map(([platform, url]) => (
-                  <a
-                    key={platform}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={platform}
-                    title={platform}
-                    className="flex h-6 w-6 rounded-full items-center justify-center text-gray-500 hover:text-[#176B45]"
-                  >
-                    {/* Simple icon placeholder - would use specific icons based on platform */}
-                    <span className="text-xs">
-                      {platform.substring(0, 3)}
-                    </span>
-                  </a>
-                ))
-            : <span className="text-gray-500">—</span>}
-        </div>
-
-        <div>
-          <p className="text-xs text-gray-500">Tags</p>
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {safeArticle.tags
-              .filter(
-                (tag: string, index: number, self: string[]) =>
-                  self.indexOf(tag) === index,
-              )
-              .map((tag: string) => (
-                <span
-                  key={tag}
-                  className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600"
-                >
-                  #{tag}
-                </span>
-              ))}
+        <div className="rounded-xl border border-[#dfe7e0] bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-medium text-[#68766d]">
+            <span>ব্রেকিং নিউজ</span>
+            <Flame className="h-4 w-4 text-rose-600" />
+          </div>
+          <div className="mt-2">
+            <span
+              className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold ${
+                safeArticle.isBreaking
+                  ? "bg-rose-100 text-rose-700"
+                  : "bg-gray-100 text-gray-600"
+              }`}
+            >
+              {safeArticle.isBreaking ? "সক্রিয়" : "নিষ্ক্রিয়"}
+            </span>
           </div>
         </div>
-      </div>
 
-      {/* Media & Gallery */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        {/* Thumbnail */}
-        <div>
-          <p className="text-sm text-gray-500">Thumbnail</p>
-          {safeArticle.thumbnail && (
-            <img
-              src={safeArticle.thumbnail}
-              alt={safeArticle.title}
-              className="mt-2 w-full h-48 object-cover rounded-md"
-            />
-          )}
-          {safeArticle.thumbnailCaption && (
-            <p className="mt-1 text-xs text-gray-500">{safeArticle.thumbnailCaption}</p>
-          )}
+        <div className="rounded-xl border border-[#dfe7e0] bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-medium text-[#68766d]">
+            <span>ফিচার্ড সংবাদ</span>
+            <Star className="h-4 w-4 text-amber-500" />
+          </div>
+          <div className="mt-2">
+            <span
+              className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold ${
+                safeArticle.isFeatured
+                  ? "bg-amber-100 text-amber-800"
+                  : "bg-gray-100 text-gray-600"
+              }`}
+            >
+              {safeArticle.isFeatured ? "সক্রিয়" : "নিষ্ক্রিয়"}
+            </span>
+          </div>
         </div>
 
-        {/* Gallery images */}
-        const galleryImages = safeArticle.gallery ?? [];
+        <div className="rounded-xl border border-[#dfe7e0] bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-medium text-[#68766d]">
+            <span>তৈরির তারিখ</span>
+            <Calendar className="h-4 w-4 text-[#176B45]" />
+          </div>
+          <p className="mt-2 text-sm font-bold text-[#172D24]">
+            {formatBanglaDateTime(safeArticle.createdAt)}
+          </p>
+        </div>
+      </div>
 
-        {galleryImages.length > 0 && (
-          <div>
-            <p className="text-sm text-gray-500">Gallery</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {galleryImages.slice(0, 4).map((img, idx) => (
-                <img
-                  key={idx}
-                  src={img}
-                  alt={`Gallery image ${idx + 1}`}
-                  className="w-full h-24 object-cover rounded-md"
-                />
-              ))}
-            </div>
-            {galleryImages.length > 4 && (
-              <p className="mt-1 text-xs text-gray-500">
-                {galleryImages.length > 4 && (
-                <p className="mt-1 text-xs text-gray-500">
-                  +{galleryImages.length - 4} more
-                </p>
+      {/* Main Content Layout */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        {/* Left / Main Column */}
+        <div className="space-y-6 xl:col-span-2">
+          {/* Headline & Excerpt */}
+          <section className="rounded-xl border border-[#dfe7e0] bg-white p-5 shadow-2xs md:p-6">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <span className="rounded-md bg-[#176B45]/10 px-2.5 py-1 text-xs font-bold text-[#176B45]">
+                {safeArticle.category?.name || "বিভাগহীন"}
+              </span>
+              {safeArticle.category?.slug && (
+                <span className="rounded-md bg-[#f5f7f5] px-2.5 py-1 font-mono text-xs text-[#68766d]">
+                  /{safeArticle.category.slug}
+                </span>
               )}
+            </div>
+
+            <h2 className="text-xl font-bold leading-snug text-[#172D24] sm:text-2xl">
+              {safeArticle.title}
+            </h2>
+
+            {safeArticle.subtitle && (
+              <p className="mt-2 text-base font-medium text-[#405348]">
+                {safeArticle.subtitle}
               </p>
             )}
-          </div>
-        )}
 
-        {/* Video URL */}
-        {safeArticle.videoUrl && (
-          <div>
-            <p className="text-sm text-gray-500">Video URL</p>
-            <a
-              href={safeArticle.videoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-flex items-center gap-2 rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              <svg
-                className="h-4 w-4 text-[#FF0000]"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  fill="currentColor"
-                  d="M2.05 2.05h1.75l1.84 10.25L12 18l6-4L14 8l2.23 5.45L21.95 2l-4.9 1.65L12 15l-6.9-2.36L5.05 3.75L2.05 2.05z"
-                />
-              </svg>
-              Watch on YouTube
-            </a>
-          </div>
-        )}
-      </div>
+            {safeArticle.excerpt && (
+              <div className="mt-4 rounded-lg border-l-4 border-[#F5C542] bg-[#f5f8f5] p-4">
+                <p className="text-xs font-bold text-[#176B45]">সংক্ষিপ্তসার</p>
+                <p className="mt-1 text-sm leading-relaxed text-[#26352d]">
+                  {safeArticle.excerpt}
+                </p>
+              </div>
+            )}
+          </section>
 
-      {/* Full Content */}
-      <div className="mt-8 p-6 bg-gray-50 rounded-lg">
-        <p className="text-sm text-gray-600">
-          Full Content
-        </p>
-        <div className="mt-4 text-gray-900 line-clamp-20">
-          {safeArticle.content}
+          {/* Media Section */}
+          <section className="rounded-xl border border-[#dfe7e0] bg-white p-5 shadow-2xs md:p-6">
+            <div className="mb-4 flex items-center gap-2 border-b border-[#dfe7e0] pb-3">
+              <ImageIcon className="h-4 w-4 text-[#176B45]" />
+              <h3 className="text-base font-bold text-[#172D24]">
+                ছবি ও মাল্টিমিডিয়া
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {safeArticle.thumbnail && (
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-[#68766d]">
+                    মূল থাম্বনেইল ছবি
+                  </p>
+                  <div className="overflow-hidden rounded-lg border border-[#dfe7e0] bg-[#f5f7f5]">
+                    <img
+                      src={safeArticle.thumbnail}
+                      alt={safeArticle.title}
+                      className="h-52 w-full object-cover"
+                    />
+                  </div>
+                  {safeArticle.thumbnailCaption && (
+                    <p className="text-xs text-[#68766d]">
+                      ক্যাপশন: {safeArticle.thumbnailCaption}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {galleryImages.length > 0 && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-[#68766d]">
+                      গ্যালারি ({toBanglaNumber(galleryImages.length)}টি ছবি)
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {galleryImages.slice(0, 4).map((img, idx) => (
+                      <div
+                        key={idx}
+                        className="overflow-hidden rounded-lg border border-[#dfe7e0] bg-[#f5f7f5]"
+                      >
+                        <img
+                          src={img}
+                          alt={`গ্যালারি ছবি ${toBanglaNumber(idx + 1)}`}
+                          className="h-24 w-full object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  {galleryImages.length > 4 && (
+                    <p className="text-xs font-medium text-[#68766d]">
+                      +{toBanglaNumber(galleryImages.length - 4)}টি অতিরিক্ত ছবি
+                      রয়েছে
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {safeArticle.videoUrl && (
+              <div className="mt-5 border-t border-[#dfe7e0] pt-4">
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[#68766d]">
+                  <Video className="h-4 w-4 text-[#176B45]" />
+                  সংযুক্ত ভিডিও লিংক
+                </p>
+                <a
+                  href={safeArticle.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#dfe7e0] bg-[#f9fbf9] px-4 py-2.5 text-xs font-semibold text-[#172D24] transition hover:border-[#176B45] hover:bg-[#eaf1ec] hover:text-[#176B45]"
+                >
+                  <svg
+                    className="h-4 w-4 text-[#FF0000]"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="currentColor"
+                      d="M2.05 2.05h1.75l1.84 10.25L12 18l6-4L14 8l2.23 5.45L21.95 2l-4.9 1.65L12 15l-6.9-2.36L5.05 3.75L2.05 2.05z"
+                    />
+                  </svg>
+                  ভিডিও দেখুন
+                </a>
+              </div>
+            )}
+          </section>
+
+          {/* Full Content */}
+          <section className="rounded-xl border border-[#dfe7e0] bg-white p-5 shadow-2xs md:p-6">
+            <div className="mb-4 flex items-center gap-2 border-b border-[#dfe7e0] pb-3">
+              <FileText className="h-4 w-4 text-[#176B45]" />
+              <h3 className="text-base font-bold text-[#172D24]">
+                সম্পূর্ণ সংবাদ
+              </h3>
+            </div>
+
+            <div className="rounded-lg bg-[#f9fbf9] p-4 text-sm leading-relaxed text-[#26352d] whitespace-pre-line">
+              {safeArticle.content || "সংবাদের মূল বিষয়বস্তু পাওয়া যায়নি।"}
+            </div>
+          </section>
+        </div>
+
+        {/* Right / Metadata Column */}
+        <div className="space-y-6">
+          {/* Metadata & Classification */}
+          <section className="rounded-xl border border-[#dfe7e0] bg-white p-5 shadow-2xs">
+            <div className="mb-4 flex items-center gap-2 border-b border-[#dfe7e0] pb-3">
+              <Layers className="h-4 w-4 text-[#176B45]" />
+              <h3 className="text-base font-bold text-[#172D24]">
+                প্রকাশনা ও শ্রেণিবিন্যাস
+              </h3>
+            </div>
+
+            <dl className="space-y-3 text-sm">
+              <div className="flex items-start justify-between gap-3 border-b border-[#f0f3f0] pb-2.5">
+                <dt className="text-[#68766d]">সংবাদ আইডি</dt>
+                <dd className="break-all font-mono text-xs font-medium text-[#172D24]">
+                  {safeArticle.articleId}
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-b border-[#f0f3f0] pb-2.5">
+                <dt className="text-[#68766d]">সংবাদের ধরন</dt>
+                <dd className="font-semibold text-[#172D24]">
+                  {safeArticle.newsType || "—"}
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-b border-[#f0f3f0] pb-2.5">
+                <dt className="text-[#68766d]">ভাষা</dt>
+                <dd className="font-semibold text-[#172D24]">
+                  {safeArticle.language || "—"}
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-b border-[#f0f3f0] pb-2.5">
+                <dt className="text-[#68766d]">অগ্রাধিকার</dt>
+                <dd className="font-semibold text-[#172D24]">
+                  {safeArticle.priority || "—"}
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-[#68766d]">উৎস</dt>
+                <dd className="font-semibold text-[#172D24]">
+                  {safeArticle.source || "—"}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          {/* Location */}
+          <section className="rounded-xl border border-[#dfe7e0] bg-white p-5 shadow-2xs">
+            <div className="mb-4 flex items-center gap-2 border-b border-[#dfe7e0] pb-3">
+              <MapPin className="h-4 w-4 text-[#176B45]" />
+              <h3 className="text-base font-bold text-[#172D24]">
+                অবস্থান তথ্য
+              </h3>
+            </div>
+
+            <div className="space-y-2.5 text-sm">
+              <p className="font-medium text-[#172D24]">
+                <span className="text-[#68766d]">বিভাগ / জেলা / উপজেলা: </span>
+                {safeArticle.division || "—"} / {safeArticle.district || "—"} /{" "}
+                {safeArticle.upazila || "—"}
+              </p>
+
+              {safeArticle.address && (
+                <p className="text-xs leading-relaxed text-[#68766d]">
+                  <span className="font-semibold text-[#26352d]">ঠিকানা: </span>
+                  {safeArticle.address}
+                </p>
+              )}
+            </div>
+          </section>
+
+          {/* Credits */}
+          <section className="rounded-xl border border-[#dfe7e0] bg-white p-5 shadow-2xs">
+            <div className="mb-4 flex items-center gap-2 border-b border-[#dfe7e0] pb-3">
+              <User className="h-4 w-4 text-[#176B45]" />
+              <h3 className="text-base font-bold text-[#172D24]">
+                সংশ্লিষ্ট ব্যক্তিবর্গ
+              </h3>
+            </div>
+
+            <dl className="space-y-3 text-sm">
+              <div className="flex items-center justify-between gap-3 border-b border-[#f0f3f0] pb-2.5">
+                <dt className="text-[#68766d]">লেখক</dt>
+                <dd className="font-semibold text-[#172D24]">
+                  {safeArticle.author?.fullName || "—"}
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-b border-[#f0f3f0] pb-2.5">
+                <dt className="text-[#68766d]">প্রতিবেদক</dt>
+                <dd className="font-medium text-[#26352d]">
+                  {safeArticle.reporterName || "—"}
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-[#68766d]">সম্পাদক</dt>
+                <dd className="font-medium text-[#26352d]">
+                  {safeArticle.editorName || "—"}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          {/* Tags & Social Links */}
+          <section className="rounded-xl border border-[#dfe7e0] bg-white p-5 shadow-2xs">
+            <div className="mb-4 flex items-center gap-2 border-b border-[#dfe7e0] pb-3">
+              <Tag className="h-4 w-4 text-[#176B45]" />
+              <h3 className="text-base font-bold text-[#172D24]">
+                ট্যাগ ও সামাজিক যোগাযোগ
+              </h3>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <p className="mb-2 text-xs font-semibold text-[#68766d]">
+                  ট্যাগসমূহ
+                </p>
+                {uniqueTags.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {uniqueTags.map((tag: string) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-[#dfe7e0] bg-[#f5f8f5] px-2.5 py-1 text-xs font-medium text-[#26352d]"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#68766d]">কোনো ট্যাগ যুক্ত নেই</p>
+                )}
+              </div>
+
+              <div className="border-t border-[#f0f3f0] pt-3">
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[#68766d]">
+                  <Share2 className="h-3.5 w-3.5 text-[#176B45]" />
+                  সামাজিক যোগাযোগ লিংক
+                </p>
+                {activeSocialLinks.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {activeSocialLinks.map(([platform, url]) => (
+                      <a
+                        key={platform}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={platform}
+                        title={platform}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#dfe7e0] bg-[#f9fbf9] px-3 py-1.5 text-xs font-semibold text-[#26352d] transition hover:border-[#176B45] hover:bg-[#eaf1ec] hover:text-[#176B45]"
+                      >
+                        <Globe className="h-3.5 w-3.5 text-[#176B45]" />
+                        <span>{platform}</span>
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#68766d]">কোনো লিংক যুক্ত নেই</p>
+                )}
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="mt-6 flex gap-3">
+      {/* Bottom Action Bar */}
+      <div className="flex flex-col gap-3 rounded-xl border border-[#dfe7e0] bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/articles"
-          className="flex-1 rounded-lg bg-gray-100 px-4 py-2 text-sm text-gray-600 hover:bg-gray-200 hover:text-gray-900"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#dfe7e0] bg-[#f9fbf9] px-5 text-sm font-semibold text-[#26352d] transition hover:bg-[#eaf1ec]"
         >
-          <span className="align-middle">Back to Articles</span>
+          <ArrowLeft className="h-4 w-4" />
+          সংবাদ তালিকায় ফিরে যান
         </Link>
 
         <Link
           href={`/articles/edit/${safeArticle.articleId}`}
-          className="flex-1 rounded-lg bg-[#176B45] px-4 py-2 text-sm font-medium text-white hover:bg-[#104B34]"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#176B45] px-5 text-sm font-bold text-white transition hover:bg-[#104B34]"
         >
-          <span className="align-middle">Edit Article</span>
+          <Edit3 className="h-4 w-4" />
+          সংবাদ সম্পাদনা করুন
         </Link>
       </div>
     </div>

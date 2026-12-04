@@ -1,10 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { Plus, Search, X } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import Link from "next/link";
 
 interface CategoryHeaderProps {
   search: string;
@@ -20,10 +19,12 @@ export function CategoryHeader({
   return (
     <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
       <div className="space-y-1">
-        <h1 className="text-xl font-semibold tracking-tight">Categories</h1>
+        <h1 className="text-xl font-semibold tracking-tight">
+          ক্যাটাগরি ম্যানেজার
+        </h1>
 
         <p className="text-sm text-muted-foreground">
-          Manage and organize your news categories.
+          আপনার সংবাদ ক্যাটাগরিগুলো পরিচালনা ও গুছিয়ে রাখুন।
         </p>
       </div>
 
@@ -34,7 +35,7 @@ export function CategoryHeader({
           <Input
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search categories..."
+            placeholder="ক্যাটাগরি খুঁজুন..."
             className="h-10 pl-9 pr-9"
           />
 
@@ -42,7 +43,7 @@ export function CategoryHeader({
             <button
               type="button"
               onClick={() => onSearchChange("")}
-              aria-label="Clear search"
+              aria-label="অনুসন্ধান মুছুন"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               <X className="size-4" />
@@ -52,10 +53,10 @@ export function CategoryHeader({
 
         <Link
           href="/categories/create"
-          className="h-10 bg-primary flex justify-center items-center px-4 text-white rounded-lg text-sm shrink-0"
+          className="flex h-10 shrink-0 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-white transition hover:opacity-95"
         >
           <Plus className="mr-2 size-4" />
-          Add Category
+          নতুন ক্যাটাগরি যোগ করুন
         </Link>
       </div>
     </div>

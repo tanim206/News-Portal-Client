@@ -27,6 +27,32 @@ interface CategoryTableProps {
   loading: boolean;
 }
 
+function toBanglaNumber(value: number | string | undefined | null): string {
+  const num = Number(value ?? 0);
+  if (Number.isNaN(num)) return "০";
+  return new Intl.NumberFormat("bn-BD", {
+    useGrouping: false,
+  }).format(num);
+}
+
+function formatBanglaDate(date: Date): string {
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("bn-BD", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date);
+}
+
+function formatBanglaTime(date: Date): string {
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("bn-BD", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).format(date);
+}
+
 export function CategoryTable({ categories, loading }: CategoryTableProps) {
   const [selectedCategory, setSelectedCategory] = useState<ICategory | null>(
     null,
@@ -76,42 +102,42 @@ export function CategoryTable({ categories, loading }: CategoryTableProps) {
                   header
                   className="min-w-56 border-0 px-5 py-4 font-semibold text-white"
                 >
-                  Category
+                  বিভাগ
                 </TableCell>
 
                 <TableCell
                   header
                   className="min-w-36 border-0 px-4 py-4 font-semibold text-white"
                 >
-                  Slug
+                  স্লাগ
                 </TableCell>
 
                 <TableCell
                   header
                   className="border-0 px-4 py-4 text-center font-semibold text-white"
                 >
-                  Articles
+                  সংবাদ সংখ্যা
                 </TableCell>
 
                 <TableCell
                   header
                   className="border-0 px-4 py-4 font-semibold text-white"
                 >
-                  Status
+                  স্ট্যাটাস
                 </TableCell>
 
                 <TableCell
                   header
-                  className="min-w-36 border-0 px-4 py-4 font-semibold text-white"
+                  className="min-w-44 border-0 px-4 py-4 font-semibold text-white"
                 >
-                  Created
+                  তৈরির সময়
                 </TableCell>
 
                 <TableCell
                   header
                   className="border-0 px-5 py-4 text-right font-semibold text-white"
                 >
-                  Actions
+                  কার্যক্রম
                 </TableCell>
               </TableRow>
             </TableHeader>
@@ -124,17 +150,8 @@ export function CategoryTable({ categories, loading }: CategoryTableProps) {
 
                 const createdAt = new Date(category.createdAt);
 
-                const formattedDate = createdAt.toLocaleDateString("en-US", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                });
-
-                const formattedTime = createdAt.toLocaleTimeString("en-US", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: true,
-                });
+                const formattedDate = formatBanglaDate(createdAt);
+                const formattedTime = formatBanglaTime(createdAt);
 
                 return (
                   <TableRow
@@ -170,7 +187,7 @@ export function CategoryTable({ categories, loading }: CategoryTableProps) {
                         className="gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-medium text-slate-600"
                       >
                         <Layers3 className="size-3.5" />
-                        {category._count?.articles ?? 0}
+                        {toBanglaNumber(category._count?.articles)}
                       </Badge>
                     </TableCell>
 
@@ -190,21 +207,21 @@ export function CategoryTable({ categories, loading }: CategoryTableProps) {
                           }`}
                         />
 
-                        {category.isActive ? "Active" : "Inactive"}
+                        {category.isActive ? "সক্রিয়" : "নিষ্ক্রিয়"}
                       </Badge>
                     </TableCell>
 
                     {/* Created date and time */}
-                    <TableCell className="px-4 py-4">
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                          <CalendarDays className="size-3.5 text-slate-400" />
-                          {formattedDate}
+                    <TableCell className="whitespace-nowrap px-4 py-4">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+                          <CalendarDays className="size-3.5 shrink-0 text-primary" />
+                          <span>{formattedDate}</span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                          <Clock3 className="size-3.5" />
-                          {formattedTime}
+                        <div className="flex items-center gap-1.5 pl-0.5 text-xs text-slate-500">
+                          <Clock3 className="size-3 shrink-0 text-slate-400" />
+                          <span>{formattedTime}</span>
                         </div>
                       </div>
                     </TableCell>
@@ -235,11 +252,11 @@ export function CategoryTable({ categories, loading }: CategoryTableProps) {
 
                       <div className="space-y-1">
                         <p className="font-semibold text-slate-700">
-                          No categories found
+                          কোনো বিভাগ পাওয়া যায়নি
                         </p>
 
                         <p className="text-sm text-slate-400">
-                          Create a category to get started.
+                          শুরু করতে একটি নতুন বিভাগ তৈরি করুন।
                         </p>
                       </div>
                     </div>
@@ -253,14 +270,16 @@ export function CategoryTable({ categories, loading }: CategoryTableProps) {
         {/* Table footer */}
         <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-5 py-3">
           <p className="text-xs text-slate-500">
-            Showing{" "}
+            মোট{" "}
             <span className="font-semibold text-slate-700">
-              {categories.length}
+              {toBanglaNumber(categories.length)}
             </span>{" "}
-            {categories.length === 1 ? "category" : "categories"}
+            {categories.length === 1
+              ? "টি বিভাগ দেখানো হচ্ছে"
+              : "টি বিভাগ দেখানো হচ্ছে"}
           </p>
 
-          <p className="text-xs text-slate-400">Category Management</p>
+          <p className="text-xs text-slate-400">বিভাগ ব্যবস্থাপনা</p>
         </div>
       </div>
 

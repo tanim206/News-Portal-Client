@@ -8,6 +8,14 @@ import { useGetAllCategories } from "@/hooks/category.hook";
 import { CategoryHeader } from "@/components/modules/admin/category/CategoryHeader";
 import { CategoryTable } from "@/components/modules/admin/category/CategoryTable";
 
+function toBanglaNumber(value: number | string | undefined | null): string {
+  const num = Number(value ?? 0);
+  if (Number.isNaN(num)) return "০";
+  return new Intl.NumberFormat("bn-BD", {
+    useGrouping: false,
+  }).format(num);
+}
+
 function CategoryStat({
   label,
   value,
@@ -18,7 +26,7 @@ function CategoryStat({
   icon: React.ElementType;
 }) {
   return (
-    <div className="rounded-xl border bg-card p-4">
+    <div className="rounded-xl border bg-card p-4 shadow-2xs">
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">{label}</p>
 
@@ -27,7 +35,9 @@ function CategoryStat({
         </div>
       </div>
 
-      <p className="mt-3 text-2xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-3 text-2xl font-semibold tabular-nums">
+        {toBanglaNumber(value)}
+      </p>
     </div>
   );
 }
@@ -52,22 +62,19 @@ export default function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <CategoryHeader
-        search={search}
-        onSearchChange={setSearch}
-      />
+      <CategoryHeader search={search} onSearchChange={setSearch} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <CategoryStat label="Total Categories" value={total} icon={Layers3} />
+        <CategoryStat label="মোট ক্যাটাগরি" value={total} icon={Layers3} />
 
         <CategoryStat
-          label="Active Categories"
+          label="অ্যাক্টিভ ক্যাটাগরি"
           value={activeCount}
           icon={CheckCircle2}
         />
 
         <CategoryStat
-          label="Inactive Categories"
+          label="ইনঅ্যাক্টিভ ক্যাটাগরি"
           value={inactiveCount}
           icon={FolderOpen}
         />
@@ -76,25 +83,25 @@ export default function CategoriesPage() {
       <div className="space-y-3">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-semibold">All Categories</h2>
+            <h2 className="font-semibold">সকল ক্যাটাগরি</h2>
             <p className="text-sm text-muted-foreground">
-              View and manage all your news categories.
+              আপনার সকল সংবাদ ক্যাটাগরি দেখুন এবং পরিচালনা করুন।
             </p>
           </div>
 
           <p className="text-sm text-muted-foreground">
-            {data?.meta.total ?? 0} total records
+            মোট {toBanglaNumber(data?.meta.total ?? 0)}টি রেকর্ড
           </p>
         </div>
 
         {isError ? (
           <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-center">
             <p className="font-medium text-destructive">
-              Failed to load categories
+              ক্যাটাগরি লোড করা যায়নি
             </p>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              {(error as Error)?.message || "Please try again."}
+              {(error as Error)?.message || "অনুগ্রহ করে আবার চেষ্টা করুন।"}
             </p>
 
             <button
@@ -102,7 +109,7 @@ export default function CategoriesPage() {
               onClick={() => refetch()}
               className="mt-3 text-sm font-medium text-primary underline underline-offset-4"
             >
-              Try again
+              আবার চেষ্টা করুন
             </button>
           </div>
         ) : (
