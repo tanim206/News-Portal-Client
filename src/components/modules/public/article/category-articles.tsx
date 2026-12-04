@@ -11,7 +11,7 @@ function CategoryLeadCard({ article }: { article: IArticle }) {
   return (
     <article className="group mb-4">
       <Link href={`/article/${article.articleId}`} className="block">
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-gray-100">
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-100">
           <img
             src={article.thumbnail}
             alt={article.title}
@@ -97,20 +97,21 @@ export default function CategoryArticles() {
             return (
               <div
                 key={group.categoryId}
-                className="flex h-full min-w-0 flex-col justify-between"
+                className="flex h-full min-w-0 flex-col justify-between bg-white p-4"
               >
                 <div>
                   {/* Category Header */}
-                  <div className="mb-4 border-b border-gray-300 pb-2">
-                    <h2 className="text-lg font-bold text-gray-900 sm:text-xl">
+                  <div className="mb-4 flex items-center justify-between border-b-2 border-[#176B45]">
+                    <h2 className="relative inline-flex items-center bg-[#176B45] px-4 py-2 text-lg font-bold text-white sm:text-xl">
                       {group.categoryName}
+                      <span className="absolute right-0 top-0 h-full w-[8px] translate-x-full bg-[#F5C542]" />
                     </h2>
                   </div>
 
-                  {/* Lead Article - Large image with title below */}
+                  {/* Lead Article */}
                   {leadArticle && <CategoryLeadCard article={leadArticle} />}
 
-                  {/* Compact Articles - horizontal rows below lead
+                  {/* Compact Articles */}
                   {compactArticles.length > 0 && (
                     <div className="flex flex-col gap-3">
                       {compactArticles.map((article) => (
@@ -120,18 +121,8 @@ export default function CategoryArticles() {
                         />
                       ))}
                     </div>
-                  )} */}
+                  )}
                 </div>
-
-                {/* "আরো খবর" button at bottom */}
-                {/* <div className="mt-6 flex justify-center">
-                  <Link
-                    href={`/article-category/${group.categoryId}`}
-                    className="inline-flex items-center justify-center rounded-full border border-gray-300 bg-white px-5 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:border-[#176B45] hover:bg-[#176B45] hover:text-white"
-                  >
-                    আরো খবর
-                  </Link>
-                </div> */}
               </div>
             );
           })}

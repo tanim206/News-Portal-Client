@@ -20,10 +20,10 @@ export default function CompactArticleItem({
           src={article.thumbnail}
           alt={article.title}
           className="h-16 w-24 shrink-0"
-          imageClassName="transition-transform duration-300  group-hover:scale-105"
+          imageClassName="transition-transform duration-300 group-hover:scale-105"
         />
 
-        <h3 className="line-clamp-2 flex-1 text-sm font-semibold leading-snug text-gray-800 transition-colors duration-200 group-hover:text-[#176B45]">
+        <h3 className="line-clamp-2 flex-1  leading-snug text-gray-800 transition-colors duration-200 group-hover:text-[#176B45]">
           {article.title}
         </h3>
       </Link>

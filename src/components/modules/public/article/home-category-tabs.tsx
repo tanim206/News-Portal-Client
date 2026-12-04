@@ -55,21 +55,21 @@ function LeadTabArticle({
           </h3>
 
           {article.excerpt && (
-            <p className="mt-2 line-clamp-3 text-[13px] leading-6 text-gray-600 sm:text-sm sm:leading-7">
+            <p className="mt-2 line-clamp-3 text-[13px] leading-6 text-gray-600 sm:text-lg sm:leading-7">
               {article.excerpt}
             </p>
           )}
 
-          <time
-            dateTime={article.createdAt}
-            className="mt-3 block text-xs font-medium text-gray-500"
-          >
-            {new Date(article.createdAt).toLocaleDateString("bn-BD", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </time>
+            <time
+              dateTime={article.createdAt}
+              className="mt-3 block text-xs font-medium text-gray-500"
+            >
+              {new Date(article.createdAt).toLocaleDateString("bn-BD", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </time>
         </div>
       </Link>
     </article>

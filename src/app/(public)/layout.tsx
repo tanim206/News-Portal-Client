@@ -17,10 +17,10 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
           {/* Main Page Content (~70-75%) */}
           <main className="min-w-0 flex-1">{children}</main>
 
-          {/* Global Right Sidebar (~25-30%) — সর্বশেষ / জনপ্রিয় */}
+          {/* Global Right Sidebar (~25-30%) — সর্বশেষ / জনপ্রিয়
           <aside className="w-full shrink-0 lg:sticky lg:top-[66px] lg:w-[320px]">
             <GlobalArticleSidebar />
-          </aside>
+          </aside> */}
         </div>
       </div>
 

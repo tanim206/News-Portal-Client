@@ -24,7 +24,7 @@ export default function SmallArticleCard({ article }: Props) {
 
         {/* Bottom Title */}
         <div className="p-3 sm:p-4">
-          <h3 className="line-clamp-2 text-sm font-bold leading-6 text-gray-800 transition-colors duration-200 group-hover:text-[#176B45] sm:text-base sm:leading-7">
+          <h3 className="line-clamp-2 text-sm  leading-6 text-gray-800 transition-colors duration-200 group-hover:text-[#176B45] sm:leading-7">
             {article.title}
           </h3>
         </div>

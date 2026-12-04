@@ -17,7 +17,7 @@ export default function FeaturedArticleCard({ article }: Props) {
   );
 
   return (
-    <article className="group relative overflow-hidden rounded-xl border border-[#dfe7e0] bg-white shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#176B45]/40 hover:shadow-md">
+    <article className="group relative overflow-hidden bg-white shadow transition-all duration-300 hover:border-[#176B45]/40 ">
       <Link href={`/article/${article.articleId}`} className="block">
         {/* Featured Image */}
         <div className="relative aspect-[16/9] overflow-hidden bg-[#eef2ef]">

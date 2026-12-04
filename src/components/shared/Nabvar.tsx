@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Newspaper,
   Radio,
+  CalendarDays,
 } from "lucide-react";
 
 import { useGetBreakingNews } from "@/hooks/article.hook";
@@ -67,7 +68,7 @@ function getNavLinkHref(category: Category, parentSlug?: string): string {
     return getDistrictUrl("sylhet", slug);
   }
 
-  // যদি এটি বাংলাদেশের ৮টি বিভাগের একটি হয় (সারা দেশ ড্রপডাউনের ভেতরে)
+  // যদি এটি বাংলাদেশের ৮টি বিভাগের একটি হয়
   if (DIVISION_SLUGS.includes(slug)) {
     return getDivisionUrl(slug);
   }
@@ -76,7 +77,7 @@ function getNavLinkHref(category: Category, parentSlug?: string): string {
 }
 
 // ============================================
-// BANGLA DATE
+// BANGLA DATE & TIME
 // ============================================
 
 function getBanglaDate() {
@@ -87,6 +88,33 @@ function getBanglaDate() {
     month: "long",
     year: "numeric",
   }).format(new Date());
+}
+
+// ============================================
+// BANGLA LIVE TIME
+// ============================================
+
+function getBanglaTime() {
+  const parts = new Intl.DateTimeFormat("bn-BD", {
+    timeZone: "Asia/Dhaka",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  }).formatToParts(new Date());
+
+  return parts
+    .map((part) => {
+      if (part.type === "dayPeriod") {
+        return part.value.toLowerCase().includes("pm") ||
+          part.value.includes("অপরাহ্ণ")
+          ? "পিএম"
+          : "এএম";
+      }
+
+      return part.value;
+    })
+    .join("");
 }
 
 // ============================================
@@ -180,6 +208,8 @@ export default function NewsNavbar() {
   const { data: breakingArticles = [], isLoading } = useGetBreakingNews(10);
 
   const [today, setToday] = useState("");
+  const [currentTime, setCurrentTime] = useState("");
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [openMobileCategory, setOpenMobileCategory] = useState<string | null>(
@@ -190,12 +220,17 @@ export default function NewsNavbar() {
   // EFFECTS
   // ============================================
 
+  // DATE & LIVE TIME UPDATE
   useEffect(() => {
-    setToday(getBanglaDate());
-
-    const interval = window.setInterval(() => {
+    const updateDateTime = () => {
       setToday(getBanglaDate());
-    }, 60000);
+      setCurrentTime(getBanglaTime());
+    };
+
+    updateDateTime();
+
+    // প্রতি ১ সেকেন্ডে সময় আপডেট হবে
+    const interval = window.setInterval(updateDateTime, 1000);
 
     return () => window.clearInterval(interval);
   }, []);
@@ -308,17 +343,33 @@ export default function NewsNavbar() {
       {/* ========================================
           TOP BAR
       ======================================== */}
+
       <div className="hidden bg-[#104B34] text-white lg:block">
         <div className="mx-auto flex h-9 max-w-[1320px] items-center justify-between px-5">
-          <p className="text-xs font-medium">{today || "আজকের তারিখ"}</p>
+          {/* DATE + LIVE TIME */}
+          <div className="flex items-center gap-2.5 text-sm font-medium">
+            <CalendarDays size={14} className="shrink-0 text-[#F5C542]" />
+            <p>{today || "আজকের তারিখ"}</p>
 
+            <span className="h-3 w-px bg-white/30" aria-hidden="true" />
+
+            <p
+              className="min-w-[105px] tabular-nums tracking-wide"
+              aria-label="বর্তমান সময়"
+              aria-live="off"
+            >
+              {currentTime || "সময় দেখানো হচ্ছে"}
+            </p>
+          </div>
+
+          {/* QUICK LINKS + SOCIAL */}
           <div className="flex items-center gap-6">
             <div className="flex gap-5">
               {QUICK_LINKS.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="text-xs transition hover:text-[#F5C542]"
+                  className="text-sm transition hover:text-[#F5C542]"
                 >
                   {item.name}
                 </Link>
@@ -346,6 +397,7 @@ export default function NewsNavbar() {
       {/* ========================================
           BRAND HEADER
       ======================================== */}
+
       <div className="border-b border-gray-100 bg-white text-[#26352D]">
         <div className="mx-auto flex min-h-[95px] max-w-[1320px] items-center justify-between gap-4 px-4 py-4 md:px-5">
           <Link
@@ -406,6 +458,7 @@ export default function NewsNavbar() {
       {/* ========================================
           DESKTOP NAVIGATION (STICKY)
       ======================================== */}
+
       <nav
         aria-label="Main navigation"
         className="sticky top-0 z-50 hidden bg-[#176B45] text-white shadow-md lg:block"
@@ -520,6 +573,7 @@ export default function NewsNavbar() {
       {/* ========================================
           MOBILE CATEGORY BAR (STICKY)
       ======================================== */}
+
       <div className="sticky top-0 z-50 border-b border-gray-200 bg-white shadow-sm lg:hidden">
         <div className="flex items-center overflow-x-auto whitespace-nowrap">
           {NAVIGATION_GROUPS.map((group) => (
@@ -549,35 +603,38 @@ export default function NewsNavbar() {
       {/* ========================================
           BREAKING NEWS
       ======================================== */}
-      {!isLoading && breakingArticles.length > 0 && (
-        <div className="mx-auto flex max-w-[1320px] items-stretch overflow-hidden border-b border-gray-200 bg-white">
-          <div className="flex shrink-0 items-center gap-2 bg-[#F5C542] px-3 py-3 text-xs font-bold text-[#26352D] md:px-5 md:text-sm">
-            <Radio size={15} />
-            ব্রেকিং নিউজ
-          </div>
 
-          <div className="group min-w-0 flex-1 overflow-hidden">
-            <div className="breaking-news-track flex w-max items-center gap-8 whitespace-nowrap px-5 py-3">
-              {[...breakingArticles, ...breakingArticles].map(
-                (article, index) => (
-                  <Link
-                    key={`${article.articleId}-${index}`}
-                    href={`/article/${article.articleId}`}
-                    className="text-xs font-semibold text-[#34443A] hover:text-[#176B45] md:text-sm"
-                  >
-                    <span className="mr-2 text-[#F5C542]">◆</span>
-                    {article.title}
-                  </Link>
-                ),
-              )}
+      {!isLoading && breakingArticles.length > 0 && (
+        <main className="bg-white flex ">
+          <div className="mx-auto flex max-w-7xl items-stretch overflow-hidden">
+            <div className="flex shrink-0 items-center gap-2 bg-[#F5C542] px-3 py-3 text-xs font-bold text-[#26352D] md:px-5 md:text-sm">
+              ব্রেকিং নিউজ
+            </div>
+
+            <div className="group min-w-0 flex-1 overflow-hidden">
+              <div className="breaking-news-track flex w-max items-center gap-8 whitespace-nowrap px-5 py-3">
+                {[...breakingArticles, ...breakingArticles].map(
+                  (article, index) => (
+                    <Link
+                      key={`${article.articleId}-${index}`}
+                      href={`/article/${article.articleId}`}
+                      className="text-xs font-semibold text-[#34443A] hover:text-[#176B45] md:text-sm"
+                    >
+                      <span className="mr-2 text-[#176B45]">◆</span>
+                      {article.title}
+                    </Link>
+                  ),
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        </main>
       )}
 
       {/* ========================================
           MOBILE BACKDROP
       ======================================== */}
+
       {mobileMenuOpen && (
         <button
           type="button"
@@ -590,6 +647,7 @@ export default function NewsNavbar() {
       {/* ========================================
           MOBILE DRAWER
       ======================================== */}
+
       <aside
         aria-label="Mobile navigation"
         aria-hidden={!mobileMenuOpen}
@@ -605,7 +663,8 @@ export default function NewsNavbar() {
             className="flex items-center gap-2 text-lg font-bold"
           >
             <Newspaper size={22} />
-            সংবাদচিত্র
+            সংবা
+            দচিত্র
           </Link>
 
           <button
@@ -618,10 +677,14 @@ export default function NewsNavbar() {
           </button>
         </div>
 
-        {/* DATE */}
-        <div className="border-b bg-[#F5F8F5] px-4 py-3">
+        {/* DATE + TIME */}
+        <div className="flex items-center justify-between gap-3 border-b bg-[#F5F8F5] px-4 py-3">
           <p className="text-xs font-semibold text-[#176B45]">
             {today || "আজকের তারিখ"}
+          </p>
+
+          <p className="shrink-0 text-xs font-bold tabular-nums text-[#104B34]">
+            {currentTime}
           </p>
         </div>
 

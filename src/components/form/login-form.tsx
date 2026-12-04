@@ -69,7 +69,7 @@ export default function LoginForm() {
         onSuccess: () => {
           toast.add({
             title: "লগইন সফল হয়েছে",
-            description: "সংবাদচিত্র অ্যাডমিন প্যানেলে আপনাকে স্বাগতম",
+            description: "সকলবার্তা অ্যাডমিন প্যানেলে আপনাকে স্বাগতম",
             type: "success",
           });
 
@@ -228,7 +228,8 @@ export default function LoginForm() {
       {/* Footer Note */}
       <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-[#dfe7e0] pt-4 text-xs text-[#68766d]">
         <ShieldCheck className="size-4 shrink-0 text-[#176B45]" />
-        <span>নিরাপদ অ্যাডমিন অ্যাক্সেস • সংবাদচিত্র</span>
+        <span>নিরাপদ অ্যাডমিন অ্যাক্সেস • সংবা
+          দচিত্র</span>
       </div>
     </div>
   );

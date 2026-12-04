@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Newspaper, Mail, MapPin, Phone } from "lucide-react";
 
 import { NAVIGATION_GROUPS, QUICK_LINKS, SOCIAL_LINKS } from "@/data/navItem";
+import Image from "next/image";
 
 const getCategoryUrl = (slug: string) =>
   `/article-category/${encodeURIComponent(slug)}`;
@@ -24,19 +25,20 @@ export default function SiteFooter() {
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand Info */}
           <div className="space-y-3">
-            <Link href="/" className="inline-flex items-center gap-3">
-              <div className="flex size-11 items-center justify-center rounded-md bg-[#176B45] text-[#F5C542]">
-                <Newspaper size={26} />
-              </div>
-              <div>
-                <span className="block text-xl font-bold leading-none text-white">
-                  সংবাদচিত্র
-                </span>
-                <span className="mt-1 block text-xs font-medium text-white/75">
-                  সত্য, ন্যায় ও নির্ভীক সংবাদ
-                </span>
-              </div>
-            </Link>
+            <Link
+            href="/"
+            className="flex shrink-0 items-center"
+            aria-label="সকলবার্তা হোম"
+          >
+            <Image
+              src="/images/footerlogo.png"
+              alt="সকলবার্তা - প্রতিদিনের সব খবর এখানেই"
+              width={340}
+              height={100}
+              priority
+              className="h-auto w-[220px] object-contain md:w-[280px]"
+            />
+          </Link>
 
             <p className="text-xs leading-6 text-white/80">
               দেশ, বিভাগ, জেলা ও বিশ্বের সর্বশেষ নির্ভরযোগ্য সংবাদ, বিশ্লেষণ এবং
@@ -132,7 +134,7 @@ export default function SiteFooter() {
       {/* Bottom Copyright Bar */}
       <div className="border-t border-white/10 bg-[#0B3625]">
         <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-2 px-4 py-3.5 text-xs text-white/75 sm:flex-row md:px-5">
-          <p>© {banglaYear} সংবাদচিত্র। সর্বস্বত্ব সংরক্ষিত।</p>
+          <p>© {banglaYear} সকলবার্তা। সর্বস্বত্ব সংরক্ষিত।</p>
           <p>সত্য, ন্যায় ও নির্ভীক সংবাদ</p>
         </div>
       </div>

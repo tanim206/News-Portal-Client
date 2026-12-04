@@ -153,7 +153,6 @@ export default function CategoryPageContent({ categoryId, slug }: Props) {
     return (
       <div className="space-y-8">
         <div className="border-l-4 border-[#176B45] bg-[#F0F6F1] px-5 py-6">
-        
           <h1 className="mt-2 text-2xl font-bold text-gray-900">
             ক্যাটাগরি পাওয়া যায়নি
           </h1>
@@ -328,39 +327,12 @@ export default function CategoryPageContent({ categoryId, slug }: Props) {
       ========================================== */}
       <MoreNewsSection
         title="আরও পড়ুন"
-        subtitle={`${category.name} ছাড়া অন্যান্য বিভাগের সর্বশেষ সংবাদ`}
+        
         articles={otherCategoryArticles}
         isLoading={isCrossCategoryLoading}
         viewAllHref="/latest"
         viewAllLabel="সব সংবাদ দেখুন"
       />
-
-      {/* ==========================================
-          ALL CATEGORY CHIPS
-      ========================================== */}
-      {/* <section className="border-t border-gray-200 pt-8">
-        <div className="mb-4 flex items-center gap-2 border-b-2 border-[#176B45] pb-3">
-          <Layers size={18} className="text-[#176B45]" />
-
-          <h2 className="text-lg font-bold text-gray-900">অন্যান্য বিভাগ</h2>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {getAllCategoryLinks().map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`rounded-full px-3.5 py-2 text-xs font-semibold transition ${
-                item.slug === category.slug
-                  ? "bg-[#176B45] text-white"
-                  : "bg-gray-100 text-gray-700 hover:bg-[#176B45] hover:text-white"
-              }`}
-            >
-              {item.name}
-            </Link>
-          ))}
-        </div>
-      </section> */}
     </div>
   );
 }

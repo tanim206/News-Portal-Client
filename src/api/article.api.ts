@@ -168,3 +168,18 @@ export async function deleteArticle(
 
   return res as IArticleResponse<null>;
 }
+
+export async function getAllArticlesWithVideos(
+  page = 1,
+  limit = 12,
+): Promise<IArticleResponse<IArticleListResponse>> {
+  const res = await apiClient("/articles/", {
+    method: "GET",
+    params: {
+      page,
+      limit,
+    },
+  });
+
+  return res as IArticleResponse<IArticleListResponse>;
+}

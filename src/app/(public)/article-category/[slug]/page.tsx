@@ -11,7 +11,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
 
   return {
-    title: `${decodeURIComponent(slug)} | সংবাদচিত্র`,
+    title: `${decodeURIComponent(slug)} | 
+    র`,
     description: `${decodeURIComponent(slug)} বিভাগের সর্বশেষ সংবাদ ও প্রতিবেদন পড়ুন।`,
   };
 }

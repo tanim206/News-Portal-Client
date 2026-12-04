@@ -127,7 +127,7 @@ export default function GlobalArticleSidebar({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-[#26352D] transition-colors duration-200 group-hover:text-[#176B45]">
+                    <h3 className="line-clamp-2 leading-5 text-[#26352D] transition-colors duration-200 group-hover:text-[#176B45]">
                       {article.title}
                     </h3>
 
@@ -157,7 +157,7 @@ export default function GlobalArticleSidebar({
       </div>
 
       {/* Promo card */}
-      <div className="overflow-hidden rounded-md bg-[#176B45] px-4 py-5 text-white shadow-sm">
+      {/* <div className="overflow-hidden rounded-md bg-[#176B45] px-4 py-5 text-white shadow-sm">
         <p className="text-sm font-bold">নিউজলেটার সাবস্ক্রাইব করুন</p>
 
         <p className="mt-1 text-xs leading-5 text-white/80">
@@ -170,7 +170,7 @@ export default function GlobalArticleSidebar({
         >
           শুরু করুন
         </Link>
-      </div>
+      </div> */}
     </div>
   );
 }
