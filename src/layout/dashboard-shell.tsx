@@ -78,7 +78,7 @@ export default function DashboardShell({
         <main className="min-w-0 flex-1">
           <div
             className="
-              mx-auto flex w-full max-w-[1800px]
+              mx-auto bg-[#F7F9F7] flex w-full max-w-[1800px]
               flex-col gap-5
               p-3 sm:gap-6 sm:p-5 lg:p-7
             "

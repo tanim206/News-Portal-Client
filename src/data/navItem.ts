@@ -122,7 +122,7 @@ export const MORE_CATEGORIES: Category[] = [
 export const QUICK_LINKS = [
   { name: "সর্বশেষ", href: "/latest" },
   { name: "জনপ্রিয়", href: "/popular" },
-  { name: "আর্কাইভ", href: "/archive" },
+  { name: "যোগাযোগ", href: "/page/contact" },
 ];
 
 // ============================================

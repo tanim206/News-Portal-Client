@@ -426,3 +426,14 @@
     font-size: 1.4rem;
   }
 }
+/* TipTap Editor Text Selection */
+.tiptap ::selection {
+  background-color: #176B45;
+  color: #FFFFFF;
+}
+
+/* Firefox Support */
+.tiptap ::-moz-selection {
+  background-color: #176B45;
+  color: #FFFFFF;
+}

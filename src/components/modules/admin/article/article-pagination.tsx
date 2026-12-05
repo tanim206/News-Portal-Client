@@ -53,22 +53,23 @@ export default function ArticlePagination({
   return (
     <nav
       aria-label="Pagination"
-      className="mt-8 flex flex-wrap items-center justify-center gap-1 py-4"
+      className="mt-6 flex flex-wrap items-center justify-center gap-1.5 border-t border-gray-100 px-3 py-5 sm:gap-2"
     >
       <button
         type="button"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
-        className="mr-2 inline-flex h-10 items-center px-2.5 text-sm font-medium text-gray-700 transition-colors hover:text-[#176B45] disabled:cursor-not-allowed disabled:opacity-40"
+        className="mr-1 inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-600 transition-all duration-200 hover:border-[#176B45] hover:bg-[#176B45]/5 hover:text-[#176B45] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:px-4 sm:text-sm"
       >
-        « পূর্ববর্তী
+        <span className="text-base">‹</span>
+        <span>পূর্ববর্তী</span>
       </button>
 
       {getPageNumbers().map((item, idx) =>
         item === "ellipsis" ? (
           <span
             key={`ellipsis-${idx}`}
-            className="inline-flex h-10 w-9 items-center justify-center text-sm text-gray-400"
+            className="inline-flex h-9 w-7 items-center justify-center text-sm font-medium text-gray-400 sm:h-10"
           >
             ...
           </span>
@@ -78,10 +79,10 @@ export default function ArticlePagination({
             type="button"
             aria-current={page === item ? "page" : undefined}
             onClick={() => onPageChange(item)}
-            className={`inline-flex h-10 min-w-10 items-center justify-center border px-3 text-sm font-bold transition-colors ${
+            className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2.5 text-xs font-bold transition-all duration-200 sm:h-10 sm:min-w-10 sm:px-3 sm:text-sm ${
               page === item
-                ? "border-[#176B45] bg-[#176B45] text-white"
-                : "border-gray-200 bg-white text-gray-800 hover:border-gray-300 hover:bg-gray-50"
+                ? "border-[#176B45] bg-[#176B45] text-white shadow-sm shadow-[#176B45]/20"
+                : "border-gray-200 bg-white text-gray-600 hover:border-[#176B45]/40 hover:bg-[#176B45]/5 hover:text-[#176B45]"
             }`}
           >
             {formatNumber(item)}
@@ -93,9 +94,10 @@ export default function ArticlePagination({
         type="button"
         disabled={page >= safeTotalPages}
         onClick={() => onPageChange(page + 1)}
-        className="ml-2 inline-flex h-10 items-center px-2.5 text-sm font-medium text-gray-700 transition-colors hover:text-[#176B45] disabled:cursor-not-allowed disabled:opacity-40"
+        className="ml-1 inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-600 transition-all duration-200 hover:border-[#176B45] hover:bg-[#176B45]/5 hover:text-[#176B45] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:px-4 sm:text-sm"
       >
-        পরবর্তী »
+        <span>পরবর্তী</span>
+        <span className="text-base">›</span>
       </button>
     </nav>
   );

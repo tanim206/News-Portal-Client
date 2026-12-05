@@ -162,25 +162,6 @@ export default function CategoryPageContent({ categoryId, slug }: Props) {
             যেকোনো বিভাগ থেকে পড়া চালিয়ে যান।
           </p>
         </div>
-
-        <div>
-          <div className="mb-4 flex items-center gap-2 border-b-2 border-[#176B45] pb-3">
-            <Layers size={18} className="text-[#176B45]" />
-            <h2 className="text-lg font-bold text-gray-900">সকল বিভাগ</h2>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {otherCategories.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-full bg-gray-100 px-3.5 py-2 text-xs font-semibold text-gray-700 transition hover:bg-[#176B45] hover:text-white"
-              >
-                {item.name}
-              </Link>
-            ))}
-          </div>
-        </div>
       </div>
     );
   }
@@ -327,7 +308,6 @@ export default function CategoryPageContent({ categoryId, slug }: Props) {
       ========================================== */}
       <MoreNewsSection
         title="আরও পড়ুন"
-        
         articles={otherCategoryArticles}
         isLoading={isCrossCategoryLoading}
         viewAllHref="/latest"

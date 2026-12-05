@@ -2,7 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FileText, Plus, RefreshCw } from "lucide-react";
+import {
+  FileText,
+  Plus,
+  RefreshCw,
+  TrendingUp,
+  Zap,
+  Star,
+  Newspaper,
+  ArrowUpRight,
+} from "lucide-react";
 
 import {
   useDeleteArticle,
@@ -20,6 +29,7 @@ import type { ArticleStatus, IArticle, IArticleQueryParams } from "@/types";
 function toBanglaNumber(value: number | string | undefined | null): string {
   const num = Number(value ?? 0);
   if (Number.isNaN(num)) return "০";
+
   return new Intl.NumberFormat("bn-BD", {
     useGrouping: false,
   }).format(num);
@@ -32,7 +42,6 @@ export default function ArticlesPage() {
   });
 
   const [selectedArticle, setSelectedArticle] = useState<IArticle | null>(null);
-
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const { data, isLoading, refetch, isFetching } =
@@ -80,132 +89,215 @@ export default function ArticlesPage() {
   const breakingCount = articles.filter((article) => article.isBreaking).length;
   const featuredCount = articles.filter((article) => article.isFeatured).length;
 
+  const stats = [
+    {
+      label: "মোট সংবাদ",
+      value: toBanglaNumber(meta?.total),
+      description: "সিস্টেমে থাকা সকল সংবাদ",
+      icon: Newspaper,
+      iconColor: "text-[#176B45]",
+      iconBg: "bg-[#176B45]/10",
+      accent: "bg-[#176B45]",
+    },
+    {
+      label: "বর্তমান ফলাফল",
+      value: toBanglaNumber(articles.length),
+      description: "এই পৃষ্ঠার সংবাদ সংখ্যা",
+      icon: FileText,
+      iconColor: "text-blue-600",
+      iconBg: "bg-blue-50",
+      accent: "bg-blue-500",
+    },
+    {
+      label: "ব্রেকিং নিউজ",
+      value: toBanglaNumber(breakingCount),
+      description: "বর্তমান ফলাফলে ব্রেকিং সংবাদ",
+      icon: Zap,
+      iconColor: "text-red-600",
+      iconBg: "bg-red-50",
+      accent: "bg-red-500",
+    },
+    {
+      label: "ফিচার্ড সংবাদ",
+      value: toBanglaNumber(featuredCount),
+      description: "বর্তমান ফলাফলে ফিচার্ড সংবাদ",
+      icon: Star,
+      iconColor: "text-[#C58A00]",
+      iconBg: "bg-[#F5C542]/20",
+      accent: "bg-[#F5C542]",
+    },
+  ];
+
   return (
-    <div className="space-y-6 p-4 md:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <FileText className="h-6 w-6 text-[#176B45]" />
-            <h1 className="text-2xl font-bold text-gray-900">
+    <div className="min-h-screen bg-[#F7F9F7] p-4 md:p-6 lg:p-8">
+      <div className="mx-auto max-w-[1600px] space-y-7">
+        {/* Page Header */}
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+           
+
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
               সংবাদ ব্যবস্থাপনা
             </h1>
-          </div>
 
-          <p className="mt-1 text-sm text-gray-500">
-            সংবাদ তৈরি, পরিচালনা এবং প্রকাশ করুন।
-          </p>
-        </div>
-
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="flex h-10 items-center gap-2 rounded-lg border bg-white px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
-            />
-            রিফ্রেশ
-          </button>
-
-          <Link
-            href="/articles/create"
-            className="flex h-10 items-center gap-2 rounded-lg bg-[#176B45] px-4 text-sm font-medium text-white transition hover:bg-[#104B34]"
-          >
-            <Plus className="h-4 w-4" />
-            নতুন সংবাদ তৈরি করুন
-          </Link>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border bg-white p-4 shadow-2xs">
-          <p className="text-sm text-gray-500">মোট সংবাদ</p>
-          <p className="mt-2 text-2xl font-bold text-gray-900">
-            {toBanglaNumber(meta?.total)}
-          </p>
-        </div>
-
-        <div className="rounded-xl border bg-white p-4 shadow-2xs">
-          <p className="text-sm text-gray-500">বর্তমান ফলাফল</p>
-          <p className="mt-2 text-2xl font-bold text-gray-900">
-            {toBanglaNumber(articles.length)}
-          </p>
-        </div>
-
-        <div className="rounded-xl border bg-white p-4 shadow-2xs">
-          <p className="text-sm text-gray-500">ব্রেকিং নিউজ</p>
-          <p className="mt-2 text-2xl font-bold text-red-600">
-            {toBanglaNumber(breakingCount)}
-          </p>
-        </div>
-
-        <div className="rounded-xl border bg-white p-4 shadow-2xs">
-          <p className="text-sm text-gray-500">ফিচার্ড সংবাদ</p>
-          <p className="mt-2 text-2xl font-bold text-amber-600">
-            {toBanglaNumber(featuredCount)}
-          </p>
-        </div>
-      </div>
-
-      <ArticleFilters filters={filters} onChange={setFilters} />
-
-      <div className="overflow-hidden rounded-xl border bg-white shadow-2xs">
-        <div className="flex items-center justify-between border-b px-5 py-4">
-          <div>
-            <h2 className="font-semibold text-gray-900">সকল সংবাদ</h2>
-            <p className="mt-1 text-xs text-gray-500">
-              আপনার প্রকাশিত ও সংরক্ষিত সংবাদসমূহ পরিচালনা করুন।
+            <p className="mt-2 text-sm leading-6 text-gray-500">
+              আপনার সংবাদ তৈরি, সম্পাদনা, পরিচালনা এবং প্রকাশ করুন।
             </p>
           </div>
 
-          <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-[#176B45]">
-            {toBanglaNumber(meta?.total)}টি সংবাদ
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => refetch()}
+              disabled={isFetching}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 shadow-sm transition-all hover:border-[#176B45]/30 hover:bg-[#176B45]/5 hover:text-[#176B45] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
+              />
+              রিফ্রেশ
+            </button>
+
+            <Link
+              href="/articles/create"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#176B45] px-5 text-sm font-semibold text-white shadow-sm shadow-[#176B45]/20 transition-all hover:-translate-y-0.5 hover:bg-[#104B34] hover:shadow-md"
+            >
+              <Plus className="h-4 w-4" />
+              নতুন সংবাদ তৈরি করুন
+              <ArrowUpRight className="ml-1 h-4 w-4 opacity-80" />
+            </Link>
+          </div>
         </div>
 
-        <ArticleTable
-          articles={articles}
-          isLoading={isLoading}
-          updatingArticleId={
-            updateFieldsMutation.isPending
-              ? (updateFieldsMutation.variables?.articleId ?? null)
-              : null
-          }
-          onStatusChange={handleStatusChange}
-          onFlagChange={handleFlagChange}
-          onDelete={(article) => {
-            setSelectedArticle(article);
-            setIsDeleteOpen(true);
-          }}
-        />
+        {/* Brand Accent */}
+        <div className="h-[3px] w-full overflow-hidden rounded-full bg-gray-200">
+          <div className="h-full w-24 rounded-full bg-[#176B45]" />
+        </div>
 
-        {meta && (
-          <ArticlePagination
-            page={meta.page}
-            totalPages={meta.totalPages}
-            total={meta.total}
-            limit={meta.limit}
-            onPageChange={(page) =>
-              setFilters((previous) => ({
-                ...previous,
-                page,
-              }))
+        {/* Statistics */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {stats.map((stat) => {
+            const Icon = stat.icon;
+
+            return (
+              <div
+                key={stat.label}
+                className="group relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#176B45]/20 hover:shadow-lg hover:shadow-gray-200/50"
+              >
+                <div className="absolute right-0 top-0 h-20 w-20 translate-x-8 -translate-y-8 rounded-full bg-gray-50 transition-transform duration-300 group-hover:scale-150" />
+
+                <div className="relative flex items-start justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-500">
+                      {stat.label}
+                    </p>
+
+                    <p className="mt-3 text-3xl font-bold tracking-tight text-gray-900">
+                      {stat.value}
+                    </p>
+                  </div>
+
+                  <div
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl ${stat.iconBg}`}
+                  >
+                    <Icon className={`h-5 w-5 ${stat.iconColor}`} />
+                  </div>
+                </div>
+
+                <p className="relative mt-3 text-xs text-gray-400">
+                  {stat.description}
+                </p>
+
+                <div
+                  className={`absolute bottom-0 left-0 h-[3px] w-0 transition-all duration-300 group-hover:w-full ${stat.accent}`}
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Filters */}
+        <div className="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm md:p-5">
+          <div className="mb-4 flex items-center gap-3">
+            <div className="h-5 w-1 rounded-full bg-[#F5C542]" />
+            <h2 className="text-sm font-semibold text-gray-900">
+              সংবাদ ফিল্টার
+            </h2>
+          </div>
+
+          <ArticleFilters filters={filters} onChange={setFilters} />
+        </div>
+
+        {/* Articles Table */}
+        <div className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
+          <div className="flex flex-col gap-3 border-b border-gray-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between md:px-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#176B45]/10">
+                <FileText className="h-5 w-5 text-[#176B45]" />
+              </div>
+
+              <div>
+                <h2 className="font-semibold text-gray-900">সকল সংবাদ</h2>
+                <p className="mt-1 text-xs text-gray-500">
+                  প্রকাশিত ও সংরক্ষিত সংবাদসমূহ পরিচালনা করুন।
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 self-start rounded-full border border-[#176B45]/10 bg-[#176B45]/5 px-3.5 py-2 sm:self-center">
+              <span className="h-2 w-2 rounded-full bg-[#176B45]" />
+              <span className="text-xs font-semibold text-[#176B45]">
+                {toBanglaNumber(meta?.total)}টি সংবাদ
+              </span>
+            </div>
+          </div>
+
+          <ArticleTable
+            articles={articles}
+            isLoading={isLoading}
+            updatingArticleId={
+              updateFieldsMutation.isPending
+                ? (updateFieldsMutation.variables?.articleId ?? null)
+                : null
             }
+            onStatusChange={handleStatusChange}
+            onFlagChange={handleFlagChange}
+            onDelete={(article) => {
+              setSelectedArticle(article);
+              setIsDeleteOpen(true);
+            }}
           />
-        )}
-      </div>
 
-      <ArticleDeleteDialog
-        article={selectedArticle}
-        isOpen={isDeleteOpen}
-        isDeleting={deleteMutation.isPending}
-        onClose={() => {
-          setIsDeleteOpen(false);
-          setSelectedArticle(null);
-        }}
-        onConfirm={handleDelete}
-      />
+          {meta && (
+            <div className="border-t border-gray-100 bg-gray-50/50">
+              <ArticlePagination
+                page={meta.page}
+                totalPages={meta.totalPages}
+                total={meta.total}
+                limit={meta.limit}
+                onPageChange={(page) =>
+                  setFilters((previous) => ({
+                    ...previous,
+                    page,
+                  }))
+                }
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Delete Dialog */}
+        <ArticleDeleteDialog
+          article={selectedArticle}
+          isOpen={isDeleteOpen}
+          isDeleting={deleteMutation.isPending}
+          onClose={() => {
+            setIsDeleteOpen(false);
+            setSelectedArticle(null);
+          }}
+          onConfirm={handleDelete}
+        />
+      </div>
     </div>
   );
 }

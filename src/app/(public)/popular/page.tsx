@@ -21,18 +21,15 @@ export default function PopularArticlesPage() {
 
   return (
     <div className="space-y-7">
-      <div className="border-b pb-5">
-        <p className="text-sm font-semibold text-[#176B45]">MOST READ</p>
+      <div className="pb-5">
+        <div className="flex items-end">
+          <h1 className="shrink-0 border-r-[7px] border-[#F5A000] bg-[#176B45] px-5 py-3 text-xl font-bold text-white sm:text-2xl">
+            সর্বাধিক পঠিত সংবাদ
+          </h1>
 
-        <h1 className="mt-2 text-3xl font-bold text-gray-900">
-          সর্বাধিক পঠিত সংবাদ
-        </h1>
-
-        <p className="mt-2 text-sm text-gray-500">
-          পাঠকদের সবচেয়ে বেশি পড়া ও জনপ্রিয় সংবাদগুলো এক জায়গায় পড়ুন।
-        </p>
+          <div className="mb-0 h-[2px] flex-1 bg-[#176B45]" />
+        </div>
       </div>
-
       <ArticleGrid articles={articles} isLoading={isLoading} />
 
       {meta && (
