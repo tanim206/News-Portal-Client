@@ -132,40 +132,69 @@ export default function ArticlesPage() {
     <div className="min-h-screen bg-[#F7F9F7] p-4 md:p-6 lg:p-8">
       <div className="mx-auto max-w-[1600px] space-y-7">
         {/* Page Header */}
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-           
+        <div className="overflow-hidden rounded-2xl border border-[#DCE7DF] bg-white shadow-sm">
+          {/* Header */}
+          <div className="bg-gradient-to-r from-[#104B34] via-[#145C40] to-[#176B45] px-6 py-6 sm:px-8 sm:py-7">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              {/* Heading Content */}
+              <div className="flex items-start gap-3">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-[#F5B82E]">
+                  <Newspaper className="size-5" />
+                </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-              সংবাদ ব্যবস্থাপনা
-            </h1>
+                <div className="min-w-0">
+                  <p className="mb-1 text-xs font-semibold tracking-wide text-[#F5B82E]">
+                    সম্পাদকীয় ব্যবস্থাপনা
+                  </p>
 
-            <p className="mt-2 text-sm leading-6 text-gray-500">
-              আপনার সংবাদ তৈরি, সম্পাদনা, পরিচালনা এবং প্রকাশ করুন।
-            </p>
+                  <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                    সংবাদ ব্যবস্থাপনা
+                  </h1>
+
+                  <p className="mt-2 max-w-xl text-xs leading-6 text-white/75 sm:text-sm">
+                    আপনার সংবাদ তৈরি, সম্পাদনা, পরিচালনা এবং প্রকাশনার কার্যক্রম
+                    সহজেই সম্পন্ন করুন।
+                  </p>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  disabled={isFetching}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 text-sm font-medium text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <RefreshCw
+                    className={`size-4 ${isFetching ? "animate-spin" : ""}`}
+                  />
+                  রিফ্রেশ
+                </button>
+
+                <Link
+                  href="/articles/create"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F5B82E] px-4 text-sm font-semibold text-[#173B2A] transition-colors hover:bg-[#E8AA1D]"
+                >
+                  <Plus className="size-4" />
+                  নতুন সংবাদ তৈরি করুন
+                  <ArrowUpRight className="size-4 opacity-80" />
+                </Link>
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => refetch()}
-              disabled={isFetching}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 shadow-sm transition-all hover:border-[#176B45]/30 hover:bg-[#176B45]/5 hover:text-[#176B45] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <RefreshCw
-                className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
-              />
-              রিফ্রেশ
-            </button>
+          {/* Bottom Information Bar */}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#E8EEE9] bg-white px-6 py-3 sm:px-8">
+            <div className="flex items-center gap-2 text-xs text-[#68766D]">
+              <span className="size-2 rounded-full bg-[#176B45]" />
+              সকল সংবাদ এক জায়গা থেকে পরিচালনা করুন
+            </div>
 
-            <Link
-              href="/articles/create"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#176B45] px-5 text-sm font-semibold text-white shadow-sm shadow-[#176B45]/20 transition-all hover:-translate-y-0.5 hover:bg-[#104B34] hover:shadow-md"
-            >
-              <Plus className="h-4 w-4" />
-              নতুন সংবাদ তৈরি করুন
-              <ArrowUpRight className="ml-1 h-4 w-4 opacity-80" />
-            </Link>
+            <div className="flex items-center gap-2 text-xs text-[#68766D]">
+              <span className="size-2 rounded-full bg-[#F5B82E]" />
+              সংবাদ তৈরি, সম্পাদনা ও প্রকাশনা
+            </div>
           </div>
         </div>
 

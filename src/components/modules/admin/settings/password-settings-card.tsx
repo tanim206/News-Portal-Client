@@ -42,10 +42,7 @@ function getErrorMessage(error: unknown) {
     return "নতুন পাসওয়ার্ড পুরনো পাসওয়ার্ডের মতো হতে পারবে না।";
   }
 
-  return (
-    message ||
-    "কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।"
-  );
+  return message || "কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।";
 }
 
 function PasswordField({
@@ -56,7 +53,6 @@ function PasswordField({
   autoComplete,
   error,
   show,
-  onToggle,
   onChange,
 }: {
   id: string;
@@ -66,15 +62,11 @@ function PasswordField({
   autoComplete: string;
   error?: string;
   show: boolean;
-  onToggle: () => void;
   onChange: (value: string) => void;
 }) {
   return (
     <Field data-invalid={Boolean(error)} className="gap-1.5">
-      <FieldLabel
-        htmlFor={id}
-        className="text-sm font-semibold text-[#26352d]"
-      >
+      <FieldLabel htmlFor={id} className="text-sm font-semibold text-[#26352d]">
         {label}
       </FieldLabel>
 
@@ -90,21 +82,8 @@ function PasswordField({
           placeholder={placeholder}
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
-          className="h-11 border-[#dce5de] bg-[#f9fbf9] pl-9 pr-10 text-sm transition focus-visible:border-[#176B45] focus-visible:bg-white focus-visible:ring-[#176B45]/20"
+          className="h-11 border-[#dce5de] bg-[#f9fbf9] pl-9 pr-10 text-sm transition focus-visible:border-[#176B45] focus-visible:bg-white focus-visible:ring-0"
         />
-
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={show ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"}
-          className="absolute right-2.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded text-[#68766d] transition hover:bg-[#eaf1ec] hover:text-[#176B45]"
-        >
-          {show ? (
-            <EyeClosed className="size-4" />
-          ) : (
-            <Eye className="size-4" />
-          )}
-        </button>
       </div>
 
       {error ? <FieldError errors={[{ message: error }]} /> : null}
@@ -119,9 +98,8 @@ export default function PasswordSettingsCard() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
-  const [showOldPassword, setShowOldPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  // One toggle controls all password fields.
+  const [showPasswords, setShowPasswords] = useState(false);
 
   const [errors, setErrors] = useState<PasswordErrors>({});
 
@@ -129,9 +107,7 @@ export default function PasswordSettingsCard() {
     setOldPassword("");
     setNewPassword("");
     setConfirmNewPassword("");
-    setShowOldPassword(false);
-    setShowNewPassword(false);
-    setShowConfirmPassword(false);
+    setShowPasswords(false);
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -204,7 +180,9 @@ export default function PasswordSettingsCard() {
           </span>
 
           <div>
-            <CardTitle className="text-[#20372A]">পাসওয়ার্ড পরিবর্তন</CardTitle>
+            <CardTitle className="text-[#20372A]">
+              পাসওয়ার্ড পরিবর্তন
+            </CardTitle>
 
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
               নিরাপত্তার জন্য নিয়মিত পাসওয়ার্ড পরিবর্তন করুন।
@@ -222,11 +200,13 @@ export default function PasswordSettingsCard() {
             placeholder="পুরনো পাসওয়ার্ড লিখুন"
             autoComplete="current-password"
             error={errors.oldPassword}
-            show={showOldPassword}
-            onToggle={() => setShowOldPassword((previous) => !previous)}
+            show={showPasswords}
             onChange={(value) => {
               setOldPassword(value);
-              setErrors((previous) => ({ ...previous, oldPassword: undefined }));
+              setErrors((previous) => ({
+                ...previous,
+                oldPassword: undefined,
+              }));
             }}
           />
 
@@ -239,8 +219,7 @@ export default function PasswordSettingsCard() {
                 placeholder="নতুন পাসওয়ার্ড লিখুন"
                 autoComplete="new-password"
                 error={errors.newPassword}
-                show={showNewPassword}
-                onToggle={() => setShowNewPassword((previous) => !previous)}
+                show={showPasswords}
                 onChange={(value) => {
                   setNewPassword(value);
                   setErrors((previous) => ({
@@ -262,8 +241,7 @@ export default function PasswordSettingsCard() {
               placeholder="নতুন পাসওয়ার্ড আবার লিখুন"
               autoComplete="new-password"
               error={errors.confirmNewPassword}
-              show={showConfirmPassword}
-              onToggle={() => setShowConfirmPassword((previous) => !previous)}
+              show={showPasswords}
               onChange={(value) => {
                 setConfirmNewPassword(value);
                 setErrors((previous) => ({
@@ -272,6 +250,26 @@ export default function PasswordSettingsCard() {
                 }));
               }}
             />
+          </div>
+
+          {/* Single Password Visibility Toggle */}
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setShowPasswords((previous) => !previous)}
+              aria-label={
+                showPasswords ? "সব পাসওয়ার্ড লুকান" : "সব পাসওয়ার্ড দেখুন"
+              }
+              className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-[#68766d] transition-colors hover:bg-[#eaf1ec] hover:text-[#176B45]"
+            >
+              {showPasswords ? (
+                <EyeClosed className="size-4" />
+              ) : (
+                <Eye className="size-4" />
+              )}
+
+              {showPasswords ? "সব পাসওয়ার্ড লুকান" : "সব পাসওয়ার্ড দেখুন"}
+            </button>
           </div>
 
           <div className="flex justify-end border-t border-[#E9EEEA] pt-4">

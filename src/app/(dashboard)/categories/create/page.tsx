@@ -63,32 +63,55 @@ export default function CreateCategoryPage() {
     <main className="min-h-[calc(100vh-4rem)] w-full bg-slate-50/60 px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto w-full space-y-7">
         {/* Page Header */}
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex size-12 items-center justify-center rounded-xl bg-[#176B45]/10 text-[#176B45] ring-1 ring-[#176B45]/10">
-                <FolderPlus className="size-6" />
+        <div className="overflow-hidden rounded-2xl border border-[#DCE7DF] bg-white shadow-sm">
+          {/* Header */}
+          <div className="bg-gradient-to-r from-[#104B34] via-[#145C40] to-[#176B45] px-6 py-6 sm:px-8 sm:py-7">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              {/* Heading Content */}
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-[#F5B82E]">
+                  <FolderPlus className="size-5" />
+                </div>
+
+                <div className="min-w-0">
+                  <p className="mb-1 text-xs font-semibold tracking-wide text-[#F5B82E]">
+                    কনটেন্ট ম্যানেজমেন্ট
+                  </p>
+
+                  <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                    নতুন ক্যাটাগরি তৈরি করুন
+                  </h1>
+
+                  <p className="mt-2 max-w-xl text-xs leading-6 text-white/75 sm:text-sm">
+                    আপনার নিউজ আর্টিকেলগুলো সুন্দরভাবে সাজাতে নতুন ক্যাটাগরি
+                    যুক্ত করুন এবং কনটেন্ট ব্যবস্থাপনাকে আরও সহজ করুন।
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                  নতুন ক্যাটাগরি তৈরি করুন
-                </h1>
-                <p className="mt-1 text-sm text-slate-500">
-                  আপনার নিউজ আর্টিকেলগুলো সুন্দরভাবে সাজাতে নতুন ক্যাটাগরি যুক্ত
-                  করুন।
-                </p>
-              </div>
+              {/* Back Button */}
+              <Link
+                href={categoriesPath}
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-white/20 bg-white/10 px-4 text-sm font-medium text-white transition-colors hover:bg-white/20 sm:self-center"
+              >
+                <ArrowLeft className="size-4" />
+                ক্যাটাগরি তালিকায় ফিরে যান
+              </Link>
             </div>
           </div>
 
-          <Link
-            href={categoriesPath}
-            className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:border-[#176B45]/30 hover:bg-[#176B45]/5 hover:text-[#176B45] sm:self-center"
-          >
-            <ArrowLeft className="size-4" />
-            ক্যাটাগরি তালিকায় ফিরে যান
-          </Link>
+          {/* Bottom Information Bar */}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#E8EEE9] bg-white px-6 py-3 sm:px-8">
+            <div className="flex items-center gap-2 text-xs text-[#68766D]">
+              <span className="size-2 rounded-full bg-[#176B45]" />
+              ক্যাটাগরির সঠিক নাম প্রদান করুন
+            </div>
+
+            <div className="flex items-center gap-2 text-xs text-[#68766D]">
+              <span className="size-2 rounded-full bg-[#F5B82E]" />
+              সহজ ও অর্থবহ URL স্লাগ ব্যবহার করুন
+            </div>
+          </div>
         </div>
 
         {/* Main Layout */}
