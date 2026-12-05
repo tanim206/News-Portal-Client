@@ -9,8 +9,6 @@ import {
   Tags,
   Megaphone,
   Image as ImageIcon,
-  UserCog,
-  KeyRound,
   Settings,
   Globe,
 } from "lucide-react";
@@ -98,17 +96,7 @@ export const adminRoutes: SidebarItems = [
     title: "Settings & Security",
     items: [
       {
-        title: "Admin Profile",
-        url: `/profile`,
-        icon: UserCog,
-      },
-      {
-        title: "Change Password",
-        url: `/change-password`,
-        icon: KeyRound,
-      },
-      {
-        title: "Portal Settings",
+        title: "সেটিংস",
         url: `/settings`,
         icon: Settings,
       },

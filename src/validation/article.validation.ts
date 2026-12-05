@@ -23,7 +23,7 @@ const languageSchema = z.enum(["bn", "en"]);
 const optionalUrlSchema = z
   .string()
   .trim()
-  .url("Enter a valid URL")
+  .url("সঠিক URL প্রদান করুন")
   .optional()
   .or(z.literal(""));
 
@@ -46,34 +46,38 @@ export const socialLinksSchema = z
 const slugSchema = z
   .string()
   .trim()
-  .min(2, "Slug must be at least 2 characters")
-  .max(200)
+  .min(2, "স্লাগ কমপক্ষে ২ অক্ষরের হতে হবে")
+  .max(200, "স্লাগ ২০০ অক্ষরের বেশি হতে পারবে না")
   .regex(
     /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u,
-    "Use letters, numbers and single hyphens only",
+    "স্লাগে শুধুমাত্র অক্ষর, সংখ্যা এবং একক হাইফেন (-) ব্যবহার করুন",
   );
 
 const relatedArticleIdsSchema = z
   .array(z.string().uuid())
-  .max(20)
+  .max(20, "সর্বোচ্চ ২০টি সম্পর্কিত সংবাদ নির্বাচন করা যাবে")
   .optional();
 
 export const createArticleSchema = z.object({
-  categoryId: z.string().uuid("Please select a valid category"),
+  categoryId: z.string().uuid("অনুগ্রহ করে একটি সঠিক ক্যাটাগরি নির্বাচন করুন"),
   title: z
     .string()
     .trim()
-    .min(5, "Title must be at least 5 characters")
-    .max(250, "Title must not exceed 250 characters"),
-  subtitle: z.string().trim().max(300).optional(),
+    .min(5, "শিরোনাম কমপক্ষে ৫ অক্ষরের হতে হবে")
+    .max(250, "শিরোনাম ২৫০ অক্ষরের বেশি হতে পারবে না"),
+  subtitle: z
+    .string()
+    .trim()
+    .max(300, "উপশিরোনাম ৩০০ অক্ষরের বেশি হতে পারবে না")
+    .optional(),
   slug: slugSchema.optional(),
 
   excerpt: z
     .string()
     .trim()
-    .min(10, "Excerpt must be at least 10 characters")
-    .max(500, "Excerpt must not exceed 500 characters"),
-  content: z.string().min(1, "Article content is required"),
+    .min(10, "সংক্ষিপ্ত বিবরণ কমপক্ষে ১০ অক্ষরের হতে হবে")
+    .max(500, "সংক্ষিপ্ত বিবরণ ৫০০ অক্ষরের বেশি হতে পারবে না"),
+  content: z.string().min(1, "সংবাদের মূল বিষয়বস্তু লিখুন"),
 
   language: languageSchema,
   newsType: newsTypeSchema,
@@ -81,20 +85,55 @@ export const createArticleSchema = z.object({
 
   thumbnail: z.custom<File>(
     (file) => file instanceof File,
-    "Article thumbnail is required",
+    "সংবাদের থাম্বনেইল ছবি আপলোড করুন",
   ),
-  thumbnailCaption: z.string().trim().max(300).optional(),
+  thumbnailCaption: z
+    .string()
+    .trim()
+    .max(300, "ছবির ক্যাপশন ৩০০ অক্ষরের বেশি হতে পারবে না")
+    .optional(),
   videoUrl: optionalUrlSchema,
 
-  source: z.string().trim().max(250).optional(),
-  reporterName: z.string().trim().max(150).optional(),
-  editorName: z.string().trim().max(150).optional(),
-  tags: z.array(z.string().trim().min(1)).max(20).default([]),
+  source: z
+    .string()
+    .trim()
+    .max(250, "সংবাদের সূত্র ২৫০ অক্ষরের বেশি হতে পারবে না")
+    .optional(),
+  reporterName: z
+    .string()
+    .trim()
+    .max(150, "প্রতিবেদকের নাম ১৫০ অক্ষরের বেশি হতে পারবে না")
+    .optional(),
+  editorName: z
+    .string()
+    .trim()
+    .max(150, "সম্পাদকের নাম ১৫০ অক্ষরের বেশি হতে পারবে না")
+    .optional(),
+  tags: z
+    .array(z.string().trim().min(1, "ট্যাগের নাম লিখুন"))
+    .max(20, "সর্বোচ্চ ২০টি ট্যাগ যোগ করা যাবে")
+    .default([]),
 
-  division: z.string().trim().max(100).optional(),
-  district: z.string().trim().max(100).optional(),
-  upazila: z.string().trim().max(100).optional(),
-  address: z.string().trim().max(250).optional(),
+  division: z
+    .string()
+    .trim()
+    .max(100, "বিভাগের নাম ১০০ অক্ষরের বেশি হতে পারবে না")
+    .optional(),
+  district: z
+    .string()
+    .trim()
+    .max(100, "জেলার নাম ১০০ অক্ষরের বেশি হতে পারবে না")
+    .optional(),
+  upazila: z
+    .string()
+    .trim()
+    .max(100, "উপজেলার নাম ১০০ অক্ষরের বেশি হতে পারবে না")
+    .optional(),
+  address: z
+    .string()
+    .trim()
+    .max(250, "ঠিকানা ২৫০ অক্ষরের বেশি হতে পারবে না")
+    .optional(),
 
   isBreaking: z.boolean().default(false),
   isFeatured: z.boolean().default(false),
@@ -103,40 +142,101 @@ export const createArticleSchema = z.object({
   relatedArticleIds: relatedArticleIdsSchema,
 
   secondaryCategoryIds: z
-    .array(z.string().uuid("Invalid category ID"))
-    .max(20)
+    .array(z.string().uuid("সঠিক ক্যাটাগরি আইডি নির্বাচন করুন"))
+    .max(20, "সর্বোচ্চ ২০টি অতিরিক্ত ক্যাটাগরি নির্বাচন করা যাবে")
     .optional(),
   socialLinks: socialLinksSchema,
 });
 
 export const updateArticleSchema = z.object({
-  categoryId: z.string().uuid().optional(),
-  title: z.string().trim().min(5).max(250).optional(),
-  subtitle: z.string().trim().max(300).nullable().optional(),
+  categoryId: z.string().uuid("সঠিক ক্যাটাগরি নির্বাচন করুন").optional(),
+  title: z
+    .string()
+    .trim()
+    .min(5, "শিরোনাম কমপক্ষে ৫ অক্ষরের হতে হবে")
+    .max(250, "শিরোনাম ২৫০ অক্ষরের বেশি হতে পারবে না")
+    .optional(),
+  subtitle: z
+    .string()
+    .trim()
+    .max(300, "উপশিরোনাম ৩০০ অক্ষরের বেশি হতে পারবে না")
+    .nullable()
+    .optional(),
   slug: slugSchema.optional(),
 
-  excerpt: z.string().trim().min(10).max(500).optional(),
-  content: z.string().min(1).optional(),
+  excerpt: z
+    .string()
+    .trim()
+    .min(10, "সংক্ষিপ্ত বিবরণ কমপক্ষে ১০ অক্ষরের হতে হবে")
+    .max(500, "সংক্ষিপ্ত বিবরণ ৫০০ অক্ষরের বেশি হতে পারবে না")
+    .optional(),
+  content: z.string().min(1, "সংবাদের মূল বিষয়বস্তু লিখুন").optional(),
 
   language: languageSchema.optional(),
   newsType: newsTypeSchema.optional(),
   priority: z.number().int().min(0).max(100).optional(),
 
   thumbnail: z
-    .custom<File>((file) => file instanceof File, "Invalid thumbnail file")
+    .custom<File>(
+      (file) => file instanceof File,
+      "সঠিক থাম্বনেইল ছবি নির্বাচন করুন",
+    )
     .optional(),
-  thumbnailCaption: z.string().trim().max(300).nullable().optional(),
+  thumbnailCaption: z
+    .string()
+    .trim()
+    .max(300, "ছবির ক্যাপশন ৩০০ অক্ষরের বেশি হতে পারবে না")
+    .nullable()
+    .optional(),
   videoUrl: optionalUrlSchema,
 
-  source: z.string().trim().max(250).nullable().optional(),
-  reporterName: z.string().trim().max(150).nullable().optional(),
-  editorName: z.string().trim().max(150).nullable().optional(),
-  tags: z.array(z.string().trim().min(1)).max(20).optional(),
+  source: z
+    .string()
+    .trim()
+    .max(250, "সংবাদের সূত্র ২৫০ অক্ষরের বেশি হতে পারবে না")
+    .nullable()
+    .optional(),
+  reporterName: z
+    .string()
+    .trim()
+    .max(150, "প্রতিবেদকের নাম ১৫০ অক্ষরের বেশি হতে পারবে না")
+    .nullable()
+    .optional(),
+  editorName: z
+    .string()
+    .trim()
+    .max(150, "সম্পাদকের নাম ১৫০ অক্ষরের বেশি হতে পারবে না")
+    .nullable()
+    .optional(),
+  tags: z
+    .array(z.string().trim().min(1, "ট্যাগের নাম লিখুন"))
+    .max(20, "সর্বোচ্চ ২০টি ট্যাগ যোগ করা যাবে")
+    .optional(),
 
-  division: z.string().trim().max(100).nullable().optional(),
-  district: z.string().trim().max(100).nullable().optional(),
-  upazila: z.string().trim().max(100).nullable().optional(),
-  address: z.string().trim().max(250).nullable().optional(),
+  division: z
+    .string()
+    .trim()
+    .max(100, "বিভাগের নাম ১০০ অক্ষরের বেশি হতে পারবে না")
+    .nullable()
+    .optional(),
+  district: z
+    .string()
+    .trim()
+    .max(100, "জেলার নাম ১০০ অক্ষরের বেশি হতে পারবে না")
+    .nullable()
+    .optional(),
+  upazila: z
+    .string()
+    .trim()
+    .max(100, "উপজেলার নাম ১০০ অক্ষরের বেশি হতে পারবে না")
+    .nullable()
+    .optional(),
+  address: z
+    .string()
+    .trim()
+    .max(250, "ঠিকানা ২৫০ অক্ষরের বেশি হতে পারবে না")
+    .nullable()
+    .optional(),
 
   isBreaking: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
@@ -145,8 +245,8 @@ export const updateArticleSchema = z.object({
   relatedArticleIds: relatedArticleIdsSchema,
 
   secondaryCategoryIds: z
-    .array(z.string().uuid("Invalid category ID"))
-    .max(20)
+    .array(z.string().uuid("সঠিক ক্যাটাগরি আইডি নির্বাচন করুন"))
+    .max(20, "সর্বোচ্চ ২০টি অতিরিক্ত ক্যাটাগরি নির্বাচন করা যাবে")
     .optional(),
 
   socialLinks: socialLinksSchema,

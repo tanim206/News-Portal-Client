@@ -100,7 +100,7 @@ export default function UserMenu() {
             {/* Avatar */}
 
             <Avatar className="size-9 shrink-0 rounded-lg border border-white/10">
-              <AvatarImage src={user.avatar} alt={user.fullName} />
+              <AvatarImage src={user.avatar ?? undefined} alt={user.fullName} />
 
               <AvatarFallback className="rounded-lg bg-[#1a4d32] font-semibold text-[#a3e635]">
                 {getInitials(user.fullName)}
@@ -149,7 +149,7 @@ export default function UserMenu() {
               <DropdownMenuLabel className="p-0 font-normal">
                 <div className="flex items-center gap-3 rounded-lg px-2 py-2.5">
                   <Avatar className="size-10 shrink-0 rounded-lg border border-white/10">
-                    <AvatarImage src={user.avatar} alt={user.fullName} />
+                    <AvatarImage src={user.avatar ?? undefined} alt={user.fullName} />
 
                     <AvatarFallback className="rounded-lg bg-[#1a4d32] font-semibold text-[#a3e635]">
                       {getInitials(user.fullName)}
