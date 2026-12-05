@@ -104,6 +104,18 @@ export async function getBreakingNews(
   return res as IArticleResponse<IBreakingArticle[]>;
 }
 
+// REORDER BREAKING NEWS
+export async function reorderBreakingNews(
+  articleIds: string[],
+): Promise<IArticleResponse<{ updated: number }>> {
+  const res = await apiClient("/articles/admin/breaking/order", {
+    method: "PATCH",
+    body: { articleIds },
+  });
+
+  return res as IArticleResponse<{ updated: number }>;
+}
+
 // GET FEATURED ARTICLES
 export async function getFeaturedArticles(
   limit = 10,

@@ -44,11 +44,11 @@ export const adminRoutes: SidebarItems = [
         url: `/articles/breaking`,
         icon: Flame,
       },
-      {
-        title: "Featured / Lead News",
-        url: `/articles/featured`,
-        icon: Star,
-      },
+      // {
+      //   title: "Featured / Lead News",
+      //   url: `/articles/featured`,
+      //   icon: Star,
+      // },
     ],
   },
 

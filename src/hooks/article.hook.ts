@@ -13,6 +13,7 @@ import {
   getFeaturedArticles,
   getSinglePublishedArticle,
   getSameCategoryRelatedArticles,
+  reorderBreakingNews,
   updateArticle,
 } from "@/api/article.api";
 
@@ -125,7 +126,11 @@ export function useGetBreakingNews(limit = 10) {
   return useQuery({
     queryKey: ["breaking-news", limit],
     queryFn: () => getBreakingNews(limit),
-    select: (res) => res.data ?? [],
+    // Keep the ticker in the editorial order saved from the admin page.
+    select: (res) =>
+      [...(res.data ?? [])].sort(
+        (a, b) => (a.breakingOrder ?? 0) - (b.breakingOrder ?? 0),
+      ),
   });
 }
 
@@ -135,6 +140,33 @@ export function useGetFeaturedArticles(limit = 10) {
     queryKey: ["featured-articles", limit],
     queryFn: () => getFeaturedArticles(limit),
     select: (res) => res.data ?? [],
+  });
+}
+
+// REORDER BREAKING NEWS
+export function useReorderBreakingNews() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (articleIds: string[]) => reorderBreakingNews(articleIds),
+
+    onSuccess: (res) => {
+      toast.add({
+        title: "Order updated",
+        description: res.message || "Breaking news order updated successfully",
+        type: "success",
+      });
+
+      invalidateArticleQueries(queryClient);
+    },
+
+    onError: (error) => {
+      toast.add({
+        title: "Order update failed",
+        description: getErrorMessage(error),
+        type: "error",
+      });
+    },
   });
 }
 

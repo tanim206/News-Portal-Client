@@ -46,6 +46,7 @@ export interface IArticle {
   language: ArticleLanguage;
   newsType: NewsType;
   priority: number;
+  breakingOrder: number;
   thumbnail: string;
   thumbnailPublicId?: string | null;
   thumbnailCaption?: string | null;
@@ -83,6 +84,7 @@ export interface ICreateArticlePayload {
   language?: ArticleLanguage;
   newsType?: NewsType;
   priority?: number;
+  breakingOrder?: number;
 
   thumbnail: File;
   thumbnailCaption?: string;
@@ -117,6 +119,7 @@ export interface IUpdateArticlePayload {
   language?: ArticleLanguage;
   newsType?: NewsType;
   priority?: number;
+  breakingOrder?: number;
 
   thumbnail?: File;
   thumbnailCaption?: string | null;
@@ -142,7 +145,7 @@ export interface IUpdateArticlePayload {
   socialLinks?: ISocialLinks | null;
 }
 
-export type ArticleSortBy = "latest" | "oldest" | "views";
+export type ArticleSortBy = "latest" | "oldest" | "views" | "breaking";
 
 export interface IArticleQueryParams {
   page?: number;
@@ -186,6 +189,8 @@ export interface IArticleListResponse {
 export interface IBreakingArticle {
   articleId: string;
   title: string;
+  slug?: string;
+  breakingOrder?: number;
   createdAt: string;
 }
 

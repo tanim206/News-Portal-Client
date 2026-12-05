@@ -128,6 +128,7 @@ export default function ArticleDetailsPage(_props: ArticleDetailsPageProps) {
     language: article.language,
     newsType: article.newsType,
     priority: article.priority,
+    breakingOrder: article.breakingOrder,
     thumbnail: article.thumbnail,
     thumbnailPublicId: article.thumbnailPublicId,
     thumbnailCaption: article.thumbnailCaption,
