@@ -13,7 +13,7 @@ import { Spinner } from "@/components/ui/spinner";
 import type { ICategory } from "@/types";
 import { useDeleteCategory } from "@/hooks/category.hook";
 
-import { AlertTriangle, Trash2, X } from "lucide-react";
+import { AlertTriangle, Trash2, X, FolderOpen } from "lucide-react";
 
 interface DeleteCategoryAlertProps {
   open: boolean;
@@ -50,101 +50,110 @@ export function DeleteCategoryAlert({
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent className="max-w-[440px] overflow-hidden rounded-2xl border border-[#E5ECE7] bg-white p-0 shadow-2xl shadow-[#173D28]/10">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div
-              className={`flex size-11 shrink-0 items-center justify-center rounded-full ${
-                hasArticles
-                  ? "bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400"
-                  : "bg-red-100 text-red-600 dark:bg-red-950/50 dark:text-red-400"
-              }`}
-            >
-              <AlertTriangle className="size-5" />
-            </div>
-
-            <div className="space-y-1">
-              <AlertDialogTitle className="text-lg font-semibold">
-                Delete Category
-              </AlertDialogTitle>
-
-              <AlertDialogDescription>
-                Are you sure you want to delete this category? This action
-                cannot be undone.
-              </AlertDialogDescription>
-            </div>
-          </div>
-
+        <div className="relative border-b border-[#EDF1EE] px-6 pb-5 pt-6">
           <button
             type="button"
             onClick={() => handleOpenChange(false)}
             disabled={isPending}
-            className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
-            aria-label="Close dialog"
+            aria-label="ডায়ালগ বন্ধ করুন"
+            className="absolute right-4 top-4 flex size-8 items-center justify-center rounded-lg text-[#87938B] transition-colors hover:bg-[#F0F5F1] hover:text-[#176B45] disabled:pointer-events-none disabled:opacity-50"
           >
             <X className="size-4" />
           </button>
+
+          <div
+            className={`mb-4 flex size-12 items-center justify-center rounded-xl ${
+              hasArticles
+                ? "bg-[#FFF5E8] text-[#C18432]"
+                : "bg-red-50 text-red-500"
+            }`}
+          >
+            <AlertTriangle className="size-5" strokeWidth={1.8} />
+          </div>
+
+          <AlertDialogTitle className="text-lg font-bold text-[#20372A]">
+            ক্যাটাগরি মুছে ফেলুন
+          </AlertDialogTitle>
+
+          <AlertDialogDescription className="mt-2 pr-5 text-sm leading-6 text-[#7A877E]">
+            আপনি কি নিশ্চিত যে এই ক্যাটাগরিটি মুছে ফেলতে চান? এই কাজটি পরবর্তীতে
+            ফিরিয়ে আনা যাবে না।
+          </AlertDialogDescription>
         </div>
 
         {/* Category Information */}
-        <div className="mt-5 rounded-lg border border-border bg-muted/40 p-4">
-          <p className="text-xs font-medium text-muted-foreground">
-            Selected Category
-          </p>
+        <div className="px-6 pt-5">
+          <div className="rounded-xl border border-[#E5ECE7] bg-[#F8FAF8] p-4">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#87938B]">
+              নির্বাচিত ক্যাটাগরি
+            </p>
 
-          <p className="mt-1 font-semibold text-foreground">{category.name}</p>
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#E8F3EC] text-[#176B45]">
+                <FolderOpen className="size-5" />
+              </div>
 
-          <p className="mt-1 text-xs text-muted-foreground">
-            Slug: {category.slug}
-          </p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-[#26372D]">
+                  {category.name}
+                </p>
+
+                <p className="mt-1 truncate text-xs text-[#89958D]">
+                  Slug: {category.slug}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Article Warning */}
         {hasArticles && (
-          <div className="mt-4 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">
-            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
+          <div className="mx-6 mt-4 flex gap-3 rounded-xl border border-[#F0D9B5] bg-[#FFFAF1] p-4">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-[#C18432]" />
 
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
-                This category contains articles
+              <p className="text-sm font-semibold text-[#9A641F]">
+                এই ক্যাটাগরিতে সংবাদ রয়েছে
               </p>
 
-              <p className="text-sm leading-6 text-amber-800 dark:text-amber-300">
-                This category contains {articleCount} article(s). You cannot
-                delete it until those articles are moved or deleted. Consider
-                deactivating this category instead.
+              <p className="text-xs leading-6 text-[#987B54]">
+                এই ক্যাটাগরিতে {articleCount}টি সংবাদ রয়েছে। সংবাদগুলো সরানো বা
+                মুছে ফেলার আগে ক্যাটাগরিটি Delete করা যাবে না। চাইলে পরিবর্তে
+                এটি নিষ্ক্রিয় করতে পারেন।
               </p>
             </div>
           </div>
         )}
 
         {/* Footer Actions */}
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-5 flex flex-col-reverse gap-2 border-t border-[#EDF1EE] bg-[#FAFCFA] px-6 py-4 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"
             onClick={() => handleOpenChange(false)}
             disabled={isPending}
+            className="h-10 rounded-lg border-[#DFE7E1] bg-white px-4 text-sm font-medium text-[#536359] transition-colors hover:border-[#176B45]/30 hover:bg-[#F0F6F2] hover:text-[#176B45]"
           >
-            Cancel
+            বাতিল করুন
           </Button>
 
           <Button
             type="button"
-            variant="destructive"
             onClick={handleDelete}
             disabled={isPending || hasArticles}
+            className="h-10 rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition-all hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isPending ? (
               <>
                 <Spinner className="mr-2 size-4" />
-                Deleting...
+                মুছে ফেলা হচ্ছে...
               </>
             ) : (
               <>
                 <Trash2 className="mr-2 size-4" />
-                Delete Category
+                মুছে ফেলুন
               </>
             )}
           </Button>

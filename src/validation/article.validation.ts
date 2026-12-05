@@ -53,8 +53,6 @@ const slugSchema = z
     "Use letters, numbers and single hyphens only",
   );
 
-const gallerySchema = z.array(z.string().trim().url()).max(30).optional();
-
 const relatedArticleIdsSchema = z
   .array(z.string().uuid())
   .max(20)
@@ -86,7 +84,6 @@ export const createArticleSchema = z.object({
     "Article thumbnail is required",
   ),
   thumbnailCaption: z.string().trim().max(300).optional(),
-  gallery: gallerySchema,
   videoUrl: optionalUrlSchema,
 
   source: z.string().trim().max(250).optional(),
@@ -129,7 +126,6 @@ export const updateArticleSchema = z.object({
     .custom<File>((file) => file instanceof File, "Invalid thumbnail file")
     .optional(),
   thumbnailCaption: z.string().trim().max(300).nullable().optional(),
-  gallery: gallerySchema,
   videoUrl: optionalUrlSchema,
 
   source: z.string().trim().max(250).nullable().optional(),

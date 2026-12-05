@@ -75,7 +75,6 @@ export default function ArticleForm({ article, mode }: ArticleFormProps) {
       priority: article.priority ?? 0,
 
       thumbnailCaption: article.thumbnailCaption || "",
-      galleryText: article.gallery?.join("\n") || "",
       videoUrl: article.videoUrl || "",
 
       source: article.source || "",
@@ -244,16 +243,6 @@ export default function ArticleForm({ article, mode }: ArticleFormProps) {
       nextErrors.thumbnail = "সংবাদের প্রধান ছবি আবশ্যক।";
     }
 
-    const gallery = form.galleryText
-      .split(/[\n,]+/)
-      .map((url) => url.trim())
-      .filter(Boolean);
-
-    if (gallery.some((url) => !/^https?:\/\//i.test(url))) {
-      nextErrors.galleryText =
-        "গ্যালারির প্রতিটি আইটেম পূর্ণ http(s) URL হতে হবে।";
-    }
-
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -269,11 +258,6 @@ export default function ArticleForm({ article, mode }: ArticleFormProps) {
     if (pendingTag && !tags.includes(pendingTag)) {
       tags.push(pendingTag);
     }
-
-    const gallery = form.galleryText
-      .split(/[\n,]+/)
-      .map((url) => url.trim())
-      .filter(Boolean);
 
     const cleanedSocialLinks = {
       facebook: form.socialLinks.facebook.trim() || undefined,
@@ -293,7 +277,6 @@ export default function ArticleForm({ article, mode }: ArticleFormProps) {
       newsType: form.newsType,
       priority: form.priority,
       thumbnailCaption: form.thumbnailCaption.trim() || undefined,
-      gallery,
       videoUrl: form.videoUrl.trim() || undefined,
       source: form.source.trim() || undefined,
       reporterName: form.reporterName.trim() || undefined,
@@ -393,11 +376,7 @@ export default function ArticleForm({ article, mode }: ArticleFormProps) {
 
           <ClassificationSection form={form} setField={setField} />
 
-          <MediaDetailsSection
-            form={form}
-            setField={setField}
-            errors={errors}
-          />
+          <MediaDetailsSection form={form} setField={setField} />
 
           <TagsLocationSection
             form={form}

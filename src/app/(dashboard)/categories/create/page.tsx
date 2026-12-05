@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { useForm } from "@tanstack/react-form";
-import { ArrowLeft, Plus, Save, Info, Eye, Link2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Plus,
+  Save,
+  Info,
+  Eye,
+  Link2,
+  FolderPlus,
+} from "lucide-react";
 
 import { useCreateCategory } from "@/hooks/category.hook";
 import { createCategorySchema } from "@/validation/category.validation";
@@ -15,7 +23,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 import { CategoryFormSidebar } from "@/components/modules/admin/category/CategoryFormSidebar";
 
-const categoriesPath = "/dashboard/administrator/categories";
+const categoriesPath = "/categories";
 
 function getFieldError(errors: unknown[]) {
   return errors
@@ -52,36 +60,38 @@ export default function CreateCategoryPage() {
   });
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] w-full px-4 py-7 sm:px-6 lg:px-8">
-      <div className="w-full space-y-7">
+    <main className="min-h-[calc(100vh-4rem)] w-full bg-slate-50/60 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full space-y-7">
         {/* Page Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Plus className="size-5" />
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex size-12 items-center justify-center rounded-xl bg-[#176B45]/10 text-[#176B45] ring-1 ring-[#176B45]/10">
+                <FolderPlus className="size-6" />
               </div>
 
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Add a Category
-              </h1>
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                  নতুন ক্যাটাগরি তৈরি করুন
+                </h1>
+                <p className="mt-1 text-sm text-slate-500">
+                  আপনার নিউজ আর্টিকেলগুলো সুন্দরভাবে সাজাতে নতুন ক্যাটাগরি যুক্ত
+                  করুন।
+                </p>
+              </div>
             </div>
-
-            <p className="text-sm text-slate-500 sm:text-base">
-              Create a new category to organize your news articles.
-            </p>
           </div>
 
           <Link
             href={categoriesPath}
-            className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 sm:self-center"
+            className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:border-[#176B45]/30 hover:bg-[#176B45]/5 hover:text-[#176B45] sm:self-center"
           >
             <ArrowLeft className="size-4" />
-            Back to Categories
+            ক্যাটাগরি তালিকায় ফিরে যান
           </Link>
         </div>
 
-        {/* Main Two Column Layout */}
+        {/* Main Layout */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(280px,3fr)]">
           {/* Left: Form */}
           <form
@@ -90,189 +100,219 @@ export default function CreateCategoryPage() {
               event.stopPropagation();
               form.handleSubmit();
             }}
-            className="min-w-0 space-y-7 rounded-lg border border-slate-200 bg-white p-5 shadow sm:p-7 lg:p-8"
+            className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
           >
-            <div className="space-y-1">
-              <h2 className="text-lg font-semibold text-slate-900">
-                Category Information
-              </h2>
-              <p className="text-sm text-slate-500">
-                Enter the details for your new category.
-              </p>
+            {/* Form Header */}
+            <div className="flex items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-[#176B45]/[0.06] via-white to-[#F5B82E]/[0.08] px-5 py-5 sm:px-7">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#176B45] text-white shadow-sm">
+                <Plus className="size-5" />
+              </div>
+
+              <div className="min-w-0">
+                <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+                  ক্যাটাগরি তথ্য
+                </h2>
+                <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+                  ক্যাটাগরির নাম, URL এবং প্রকাশের অবস্থা নির্ধারণ করুন।
+                </p>
+              </div>
             </div>
 
-            <Separator className="bg-slate-200" />
+            <div className="space-y-7 p-5 sm:p-7 lg:p-8">
+              {/* Category Name */}
+              <form.Field name="name">
+                {(field) => {
+                  const invalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
 
-            {/* Category Name */}
-            <form.Field name="name">
-              {(field) => {
-                const invalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid;
+                  return (
+                    <div className="space-y-3">
+                      <Label
+                        htmlFor={field.name}
+                        className="text-sm font-semibold text-slate-800"
+                      >
+                        ক্যাটাগরির নাম
+                        <span className="ml-1 text-red-500">*</span>
+                      </Label>
 
-                return (
-                  <div className="space-y-3">
-                    <Label
-                      htmlFor={field.name}
-                      className="text-sm font-semibold text-slate-800"
-                    >
-                      Category Name
-                      <span className="ml-1 text-destructive">*</span>
-                    </Label>
+                      <Input
+                        id={field.name}
+                        value={field.state.value}
+                        onChange={(event) =>
+                          field.handleChange(event.target.value)
+                        }
+                        onBlur={field.handleBlur}
+                        placeholder="ক্যাটাগরির নাম লিখুন..."
+                        aria-invalid={invalid}
+                        disabled={isPending}
+                        className="h-12 w-full rounded-lg border-slate-200 bg-white px-4 text-sm text-slate-800 shadow-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus-visible:border-[#176B45] focus-visible:ring-4 focus-visible:ring-[#176B45]/10"
+                      />
 
-                    <Input
-                      id={field.name}
-                      value={field.state.value}
-                      onChange={(event) =>
-                        field.handleChange(event.target.value)
-                      }
-                      onBlur={field.handleBlur}
-                      placeholder="Enter category name..."
-                      aria-invalid={invalid}
-                      disabled={isPending}
-                      className="h-12 w-full rounded-md border border-slate-300 bg-white px-4 text-sm text-slate-800 shadow-none placeholder:text-slate-400 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
-                    />
+                      {invalid && (
+                        <p className="text-xs font-medium text-red-500">
+                          {getFieldError(field.state.meta.errors)}
+                        </p>
+                      )}
 
-                    {invalid && (
-                      <p className="text-sm text-destructive">
-                        {getFieldError(field.state.meta.errors)}
+                      <p className="flex items-center gap-1.5 text-xs text-slate-400">
+                        <Info className="size-3.5" />
+                        সহজে বোঝা যায় এমন একটি ক্যাটাগরির নাম লিখুন।
                       </p>
-                    )}
-
-                    <p className="text-xs text-slate-500">
-                      Enter a clear and recognizable category name.
-                    </p>
-                  </div>
-                );
-              }}
-            </form.Field>
-
-            {/* Category Slug */}
-            <form.Field name="slug">
-              {(field) => {
-                const invalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid;
-
-                return (
-                  <div className="space-y-3">
-                    <Label
-                      htmlFor={field.name}
-                      className="flex items-center gap-2 text-sm font-semibold text-slate-800"
-                    >
-                      <Link2 className="size-4 text-primary" />
-                      Category Slug
-                      <span className="text-destructive">*</span>
-                    </Label>
-
-                    <Input
-                      id={field.name}
-                      value={field.state.value}
-                      onChange={(event) =>
-                        field.handleChange(event.target.value)
-                      }
-                      onBlur={field.handleBlur}
-                      placeholder="Enter category slug..."
-                      aria-invalid={invalid}
-                      disabled={isPending}
-                      className="h-12 w-full rounded-md border border-slate-300 bg-white px-4 text-sm text-slate-800 shadow-none placeholder:text-slate-400 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
-                    />
-
-                    {invalid && (
-                      <p className="text-sm text-destructive">
-                        {getFieldError(field.state.meta.errors)}
-                      </p>
-                    )}
-
-                    <p className="text-xs text-slate-500">
-                      Use lowercase English letters, numbers and hyphens only.
-                    </p>
-                  </div>
-                );
-              }}
-            </form.Field>
-
-            <Separator className="bg-slate-200" />
-
-            {/* Visibility */}
-            <div className="space-y-3">
-              <Label className="text-sm font-semibold text-slate-800">
-                Category Visibility
-              </Label>
-
-              <form.Field name="isActive">
-                {(field) => (
-                  <label className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-slate-300 bg-slate-50/60 p-4 transition-colors hover:border-primary/50 hover:bg-primary/[0.02]">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Eye className="size-5" />
                     </div>
-
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <span className="block text-sm font-semibold text-slate-800">
-                        Active Category
-                      </span>
-                      <span className="block text-xs leading-5 text-slate-500">
-                        Make this category visible to public visitors.
-                      </span>
-                    </div>
-
-                    <input
-                      type="checkbox"
-                      checked={field.state.value}
-                      onChange={(event) =>
-                        field.handleChange(event.target.checked)
-                      }
-                      disabled={isPending}
-                      className="size-5 shrink-0 cursor-pointer accent-primary"
-                    />
-                  </label>
-                )}
+                  );
+                }}
               </form.Field>
-            </div>
 
-            {/* Information */}
-            <div className="flex items-start gap-3 rounded-lg border border-primary/15 bg-primary/[0.04] p-4">
-              <Info className="mt-0.5 size-4 shrink-0 text-primary" />
-              <p className="text-sm leading-6 text-slate-600">
-                The category slug will be used in the category URL. Make sure
-                the name and slug are correct before creating.
-              </p>
-            </div>
+              {/* Category Slug */}
+              <form.Field name="slug">
+                {(field) => {
+                  const invalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
 
-            <Separator className="bg-slate-200" />
+                  return (
+                    <div className="space-y-3">
+                      <Label
+                        htmlFor={field.name}
+                        className="flex items-center gap-2 text-sm font-semibold text-slate-800"
+                      >
+                        <Link2 className="size-4 text-[#176B45]" />
+                        ক্যাটাগরি স্লাগ (Slug)
+                        <span className="text-red-500">*</span>
+                      </Label>
 
-            {/* Actions */}
-            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Link
-                href={categoriesPath}
-                aria-disabled={isPending}
-                className={`inline-flex h-11 items-center justify-center rounded-md border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 ${
-                  isPending ? "pointer-events-none opacity-50" : ""
-                }`}
-              >
-                Cancel
-              </Link>
+                      <Input
+                        id={field.name}
+                        value={field.state.value}
+                        onChange={(event) =>
+                          field.handleChange(event.target.value)
+                        }
+                        onBlur={field.handleBlur}
+                        placeholder="enter-category-slug"
+                        aria-invalid={invalid}
+                        disabled={isPending}
+                        className="h-12 w-full rounded-lg border-slate-200 bg-white px-4 text-sm text-slate-800 shadow-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus-visible:border-[#176B45] focus-visible:ring-4 focus-visible:ring-[#176B45]/10"
+                      />
 
-              <Button
-                type="submit"
-                disabled={isPending}
-                className="h-11 min-w-40 rounded-md px-6 text-sm font-semibold shadow-sm"
-              >
-                {isPending ? (
-                  <>
-                    <Spinner className="mr-2 size-4" />
-                    Creating...
-                  </>
-                ) : (
-                  <>
-                    <Save className="mr-2 size-4" />
-                    Create Category
-                  </>
-                )}
-              </Button>
+                      {invalid && (
+                        <p className="text-xs font-medium text-red-500">
+                          {getFieldError(field.state.meta.errors)}
+                        </p>
+                      )}
+
+                      <div className="rounded-lg border border-[#F5B82E]/25 bg-[#F5B82E]/[0.07] p-3">
+                        <p className="text-xs leading-5 text-slate-600">
+                          স্লাগে শুধুমাত্র ছোট হাতের ইংরেজি অক্ষর, সংখ্যা এবং
+                          হাইফেন (-) ব্যবহার করুন।
+                        </p>
+                        <p className="mt-1 text-[11px] text-slate-400">
+                          Example: national-news, sports, technology
+                        </p>
+                      </div>
+                    </div>
+                  );
+                }}
+              </form.Field>
+
+              <Separator className="bg-slate-100" />
+
+              {/* Visibility */}
+              <div className="space-y-3">
+                <div>
+                  <Label className="text-sm font-semibold text-slate-800">
+                    ক্যাটাগরির দৃশ্যমানতা
+                  </Label>
+                  <p className="mt-1 text-xs text-slate-500">
+                    ক্যাটাগরিটি ওয়েবসাইটে দেখানো হবে কি না তা নির্ধারণ করুন।
+                  </p>
+                </div>
+
+                <form.Field name="isActive">
+                  {(field) => (
+                    <label className="group flex w-full cursor-pointer items-center gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 transition-all hover:border-[#176B45]/40 hover:bg-[#176B45]/[0.03]">
+                      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#176B45]/10 text-[#176B45] transition-colors group-hover:bg-[#176B45] group-hover:text-white">
+                        <Eye className="size-5" />
+                      </div>
+
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <span className="block text-sm font-semibold text-slate-800">
+                          সক্রিয় ক্যাটাগরি
+                        </span>
+                        <span className="block text-xs leading-5 text-slate-500">
+                          সক্রিয় রাখলে ভিজিটররা ওয়েবসাইটে এই ক্যাটাগরি দেখতে
+                          পাবেন।
+                        </span>
+                      </div>
+
+                      <input
+                        type="checkbox"
+                        checked={field.state.value}
+                        onChange={(event) =>
+                          field.handleChange(event.target.checked)
+                        }
+                        disabled={isPending}
+                        className="size-5 shrink-0 cursor-pointer accent-[#176B45]"
+                      />
+                    </label>
+                  )}
+                </form.Field>
+              </div>
+
+              {/* Information */}
+              <div className="flex items-start gap-3 rounded-xl border border-[#F5B82E]/30 bg-[#F5B82E]/[0.07] p-4">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#F5B82E]/20 text-[#9A6B00]">
+                  <Info className="size-4" />
+                </div>
+
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-slate-800">
+                    গুরুত্বপূর্ণ তথ্য
+                  </p>
+                  <p className="text-xs leading-6 text-slate-600">
+                    ক্যাটাগরি স্লাগ ওয়েবসাইটের URL তৈরিতে ব্যবহার করা হবে।
+                    ক্যাটাগরি তৈরি করার আগে নাম ও স্লাগ সঠিকভাবে যাচাই করে নিন।
+                  </p>
+                </div>
+              </div>
+
+              <Separator className="bg-slate-100" />
+
+              {/* Actions */}
+              <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <Link
+                  href={categoriesPath}
+                  aria-disabled={isPending}
+                  className={`inline-flex h-11 items-center justify-center rounded-lg border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-600 transition-all hover:border-slate-300 hover:bg-slate-50 ${
+                    isPending ? "pointer-events-none opacity-50" : ""
+                  }`}
+                >
+                  বাতিল করুন
+                </Link>
+
+                <Button
+                  type="submit"
+                  disabled={isPending}
+                  className="h-11 min-w-44 rounded-lg bg-[#176B45] px-6 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#104B34] hover:shadow-md disabled:opacity-60"
+                >
+                  {isPending ? (
+                    <>
+                      <Spinner className="mr-2 size-4" />
+                      তৈরি হচ্ছে...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="mr-2 size-4" />
+                      ক্যাটাগরি তৈরি করুন
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
           </form>
 
-          {/* Right: Static Sidebar */}
-          <CategoryFormSidebar />
+          {/* Right: Sidebar */}
+          <div className="min-w-0">
+            <CategoryFormSidebar />
+          </div>
         </div>
       </div>
     </main>

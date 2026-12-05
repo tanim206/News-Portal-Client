@@ -19,7 +19,6 @@ export const createInitialState = (): ArticleFormState => ({
   newsType: "REGULAR",
   priority: 0,
   thumbnailCaption: "",
-  galleryText: "",
   videoUrl: "",
   source: "",
   reporterName: "",

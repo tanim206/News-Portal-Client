@@ -21,7 +21,6 @@ export interface ArticleFormState {
   newsType: NewsType;
   priority: number;
   thumbnailCaption: string;
-  galleryText: string;
   videoUrl: string;
   source: string;
   reporterName: string;

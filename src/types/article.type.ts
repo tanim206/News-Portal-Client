@@ -49,7 +49,6 @@ export interface IArticle {
   thumbnail: string;
   thumbnailPublicId?: string | null;
   thumbnailCaption?: string | null;
-  gallery?: string[];
   videoUrl?: string | null;
   source?: string | null;
   reporterName?: string | null;
@@ -87,7 +86,6 @@ export interface ICreateArticlePayload {
 
   thumbnail: File;
   thumbnailCaption?: string;
-  gallery?: string[];
   videoUrl?: string;
 
   source?: string;
@@ -122,7 +120,6 @@ export interface IUpdateArticlePayload {
 
   thumbnail?: File;
   thumbnailCaption?: string | null;
-  gallery?: string[];
   videoUrl?: string | null;
 
   source?: string | null;

@@ -226,16 +226,14 @@ export function ClassificationSection({
 export function MediaDetailsSection({
   form,
   setField,
-  errors,
 }: {
   form: ArticleFormState;
   setField: FieldSetter;
-  errors: Record<string, string>;
 }) {
   return (
     <SectionCard
       title="মিডিয়া"
-      description="ছবির ক্যাপশন, গ্যালারির ছবি এবং ভিডিওর লিংক যুক্ত করুন।"
+      description="ছবির ক্যাপশন এবং ভিডিওর লিংক যুক্ত করুন।"
     >
       <div className="grid gap-5">
         <div>
@@ -248,27 +246,6 @@ export function MediaDetailsSection({
             placeholder="ছবির ক্যাপশন অথবা ছবির স্বত্ব/সূত্র লিখুন"
             className={inputClass}
           />
-        </div>
-
-        <div>
-          <label className={labelClass}>গ্যালারির ছবির URL</label>
-          <textarea
-            value={form.galleryText}
-            onChange={(event) => setField("galleryText", event.target.value)}
-            rows={3}
-            placeholder={
-              "https://example.com/photo-1.jpg\nhttps://example.com/photo-2.jpg"
-            }
-            className={textareaClass}
-          />
-          <p className="mt-1.5 text-xs text-gray-400">
-            প্রতি লাইনে একটি সম্পূর্ণ ছবির URL দিন। চাইলে কমা দিয়েও আলাদা করতে পারেন।
-          </p>
-          {errors.galleryText && (
-            <p className="mt-1.5 text-xs text-red-600">
-              {errors.galleryText}
-            </p>
-          )}
         </div>
 
         <div>

@@ -131,7 +131,6 @@ export default function ArticleDetailsPage(_props: ArticleDetailsPageProps) {
     thumbnail: article.thumbnail,
     thumbnailPublicId: article.thumbnailPublicId,
     thumbnailCaption: article.thumbnailCaption,
-    gallery: article.gallery ?? [],
     videoUrl: article.videoUrl,
     source: article.source,
     reporterName: article.reporterName,
@@ -158,7 +157,6 @@ export default function ArticleDetailsPage(_props: ArticleDetailsPageProps) {
   };
 
   const statusBadge = getStatusBadgeStyle(safeArticle.status);
-  const galleryImages = safeArticle.gallery ?? [];
   const uniqueTags = safeArticle.tags.filter(
     (tag: string, index: number, self: string[]) => self.indexOf(tag) === index,
   );
@@ -329,35 +327,6 @@ export default function ArticleDetailsPage(_props: ArticleDetailsPageProps) {
                 </div>
               )}
 
-              {galleryImages.length > 0 && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold text-[#68766d]">
-                      গ্যালারি ({toBanglaNumber(galleryImages.length)}টি ছবি)
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {galleryImages.slice(0, 4).map((img, idx) => (
-                      <div
-                        key={idx}
-                        className="overflow-hidden rounded-lg border border-[#dfe7e0] bg-[#f5f7f5]"
-                      >
-                        <img
-                          src={img}
-                          alt={`গ্যালারি ছবি ${toBanglaNumber(idx + 1)}`}
-                          className="h-24 w-full object-cover"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  {galleryImages.length > 4 && (
-                    <p className="text-xs font-medium text-[#68766d]">
-                      +{toBanglaNumber(galleryImages.length - 4)}টি অতিরিক্ত ছবি
-                      রয়েছে
-                    </p>
-                  )}
-                </div>
-              )}
             </div>
 
             {safeArticle.videoUrl && (

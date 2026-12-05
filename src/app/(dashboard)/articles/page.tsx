@@ -184,7 +184,7 @@ export default function ArticlesPage() {
                 key={stat.label}
                 className="group relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#176B45]/20 hover:shadow-lg hover:shadow-gray-200/50"
               >
-                <div className="absolute right-0 top-0 h-20 w-20 translate-x-8 -translate-y-8 rounded-full bg-gray-50 transition-transform duration-300 group-hover:scale-150" />
+                <div className="absolute right-0 top-0 h-20 w-20 translate-x-8 -translate-y-8 rounded-full bg-[#2976532f] transition-transform duration-300 group-hover:scale-150" />
 
                 <div className="relative flex items-start justify-between">
                   <div>

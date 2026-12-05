@@ -252,6 +252,13 @@ export default function ArticleDetailsPage({
         </div>
       )}
 
+      {/* THUMBNAIL CAPTION */}
+      {article.thumbnailCaption?.trim() && (
+        <p className="mt-2 text-xs text-gray-500">
+          {article.thumbnailCaption}
+        </p>
+      )}
+
       {/* ARTICLE CONTENT */}
       <ArticleContent content={article.content} />
 
