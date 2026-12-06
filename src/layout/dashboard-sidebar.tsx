@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/sidebar";
 
 import { SidebarItems, UserRole } from "@/types";
-import { adminRoutes } from "@/routes/admin.route";
+import { adminRoutes, superAdminRoutes } from "@/routes/admin.route";
 import UserMenu from "@/components/common/user-manu";
 import NewsPortalLogo from "@/components/common/logo";
 
@@ -133,7 +133,7 @@ const SIDEBAR_STYLES = {
 // ======================================================
 
 const sidebarRoutes: Partial<Record<UserRole, SidebarItems>> = {
-  SUPER_ADMIN: adminRoutes,
+  SUPER_ADMIN: superAdminRoutes,
   ADMIN: adminRoutes,
 };
 

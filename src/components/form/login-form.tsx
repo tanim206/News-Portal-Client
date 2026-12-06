@@ -53,8 +53,10 @@ export default function LoginForm() {
 
   const form = useForm({
     defaultValues: {
-      email: "mdtanim.dev@gmail.com",
-      password: "SuperAdmin123@@@@@@@",
+      // email: "mdtanim.dev@gmail.com",
+      // password: "SuperAdmin123@@@@@@@",
+      email: "",
+      password: "",
     },
     validators: {
       onSubmit: loginSchema,

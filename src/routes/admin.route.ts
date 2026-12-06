@@ -11,6 +11,7 @@ import {
   Image as ImageIcon,
   Settings,
   Globe,
+  Users,
 } from "lucide-react";
 import type { SidebarItems } from "@/types/sidebar.type";
 
@@ -107,4 +108,24 @@ export const adminRoutes: SidebarItems = [
       },
     ],
   },
+];
+
+// ==========================================
+// SUPER ADMIN ONLY ROUTES
+// (User management is restricted to SUPER_ADMIN)
+// ==========================================
+
+export const superAdminRoutes: SidebarItems = [
+  adminRoutes[0],
+  {
+    title: "User Management",
+    items: [
+      {
+        title: "ব্যবহারকারী",
+        url: "/administrator/users",
+        icon: Users,
+      },
+    ],
+  },
+  ...adminRoutes.slice(1),
 ];

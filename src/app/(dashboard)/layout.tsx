@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 
 import AuthGuard from "@/auth/auth-guard";
 import RoleGuard from "@/auth/role-guard";
-import DashboardShell from "@/layout/dashboard-shell";
+import DashboardRoleShell from "@/layout/dashboard-role-shell";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <AuthGuard>
       <RoleGuard roles={["ADMIN", "SUPER_ADMIN"]}>
-        <DashboardShell role="ADMIN">{children}</DashboardShell>
+        <DashboardRoleShell>{children}</DashboardRoleShell>
       </RoleGuard>
     </AuthGuard>
   );

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import type { ArticleStatus, IArticle } from "@/types";
+import { useGetMe } from "@/hooks";
 
 interface ArticleTableProps {
   articles: IArticle[];
@@ -174,6 +175,10 @@ export default function ArticleTable({
   onFlagChange,
 }: ArticleTableProps) {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+
+  // Only SUPER_ADMIN is allowed to delete articles (ADMIN gets 403 from API).
+  const { data: meData } = useGetMe();
+  const canDelete = meData?.data?.role === "SUPER_ADMIN";
 
   const menuContainerRef = useRef<HTMLTableSectionElement | null>(null);
 
@@ -460,20 +465,24 @@ export default function ArticleTable({
                           সম্পাদনা করুন
                         </Link>
 
-                        <div className="my-1.5 border-t border-gray-100" />
+                        {canDelete && (
+                          <>
+                            <div className="my-1.5 border-t border-gray-100" />
 
-                        <button
-                          type="button"
-                          role="menuitem"
-                          onClick={() => {
-                            setOpenMenuId(null);
-                            onDelete(article);
-                          }}
-                          className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                          মুছে ফেলুন
-                        </button>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                onDelete(article);
+                              }}
+                              className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                              মুছে ফেলুন
+                            </button>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>

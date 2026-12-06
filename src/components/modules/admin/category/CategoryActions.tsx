@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import type { ICategory } from "@/types";
+import { useGetMe } from "@/hooks";
 
 interface CategoryActionsProps {
   category: ICategory;
@@ -27,6 +28,10 @@ export function CategoryActions({
   onDelete,
 }: CategoryActionsProps) {
   const router = useRouter();
+
+  // Only SUPER_ADMIN can delete categories (ADMIN gets 403 from API).
+  const { data: meData } = useGetMe();
+  const canDelete = meData?.data?.role === "SUPER_ADMIN";
 
   const handleEdit = () => {
     router.push(`/categories/edit/${category.categoryId}`);
@@ -73,15 +78,19 @@ export function CategoryActions({
               : "সক্রিয় করুন"}
         </DropdownMenuItem>
 
-        <DropdownMenuSeparator className="my-1.5 bg-[#EDF1EE]" />
+        {canDelete && (
+          <>
+            <DropdownMenuSeparator className="my-1.5 bg-[#EDF1EE]" />
 
-        <DropdownMenuItem
-          onClick={() => onDelete(category)}
-          className="cursor-pointer gap-2 rounded-lg px-2.5 py-2 text-sm text-red-600 transition-colors focus:bg-red-50 focus:text-red-600"
-        >
-          <Trash2 className="size-4" />
-          ক্যাটাগরি ডিলিট
-        </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onDelete(category)}
+              className="cursor-pointer gap-2 rounded-lg px-2.5 py-2 text-sm text-red-600 transition-colors focus:bg-red-50 focus:text-red-600"
+            >
+              <Trash2 className="size-4" />
+              ক্যাটাগরি ডিলিট
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
