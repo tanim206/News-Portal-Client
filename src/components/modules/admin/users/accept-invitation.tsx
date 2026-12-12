@@ -107,7 +107,8 @@ export default function AcceptInvitation() {
         {state === "success" && (
           <div className="mt-4 w-full rounded-xl border border-[#E1EDE5] bg-[#F1F7F3] p-4 text-left text-sm leading-6 text-[#435449]">
             আপনার আমন্ত্রণটি এখন <strong>সুপার অ্যাডমিনের নিশ্চিতকরণের</strong>{" "}
-            জন্য প্রস্তুত। নিশ্চিত হলে লগইন ইমেইল ও পাসওয়ার্ডসহ একটি ইমেইল পাবেন।
+            জন্য প্রস্তুত। নিশ্চিত হলে লগইন ইমেইল ও পাসওয়ার্ডসহ একটি ইমেইল
+            পাবেন।
           </div>
         )}
 
@@ -120,7 +121,10 @@ export default function AcceptInvitation() {
 
       <div className="mt-7 flex flex-col gap-2">
         <Link href="/secret-login">
-          <Button type="button" className="w-full gap-2 bg-[#176B45] text-white hover:bg-[#145C40]">
+          <Button
+            type="button"
+            className="w-full gap-2 bg-[#176B45] text-white hover:bg-[#145C40]"
+          >
             লগইন পোর্টালে যান
             <ArrowRight className="size-4" />
           </Button>
@@ -134,8 +138,8 @@ export default function AcceptInvitation() {
       </div>
 
       <p className="mt-5 text-center text-xs leading-5 text-muted-foreground">
-        আমন্ত্রণটি ৩ দিনের মধ্যে গ্রহণ করতে হবে। মেয়াদোত্তীর্ণ হলে নতুন আমন্ত্রণের
-        জন্য অনুরোধ করুন।
+        আমন্ত্রণটি ৩ দিনের মধ্যে গ্রহণ করতে হবে। মেয়াদোত্তীর্ণ হলে নতুন
+        আমন্ত্রণের জন্য অনুরোধ করুন।
       </p>
     </div>
   );
