@@ -1,9 +1,7 @@
 import {
   LayoutDashboard,
   Newspaper,
-  FilePlus2,
   Flame,
-  Star,
   LayoutGrid,
   MapPin,
   Tags,
@@ -13,98 +11,90 @@ import {
   Globe,
   Users,
 } from "lucide-react";
+
 import type { SidebarItems } from "@/types/sidebar.type";
 
-// const prefix = "/dashboard/administrator";
+// ==========================================
+// ADMIN ROUTES
+// ==========================================
 
 export const adminRoutes: SidebarItems = [
-  // ১. ওভারভিউ এবং অ্যানালিটিক্স
+  // ১. ওভারভিউ
   {
-    title: "Overview",
+    title: "সারসংক্ষেপ",
     items: [
       {
-        title: "Dashboard",
+        title: "ড্যাশবোর্ড",
         url: "/administrator",
         icon: LayoutDashboard,
       },
     ],
   },
 
-  // ২. কন্টেন্ট ও আর্টিকেল ম্যানেজমেন্ট (মূল অংশ)
+  // ২. সংবাদ ও কনটেন্ট ব্যবস্থাপনা
   {
-    title: "Editorial & Content",
+    title: "সংবাদ ও কনটেন্ট",
     items: [
       {
-        title: "All Articles",
-        url: `/articles`,
+        title: "সকল সংবাদ",
+        url: "/articles",
         icon: Newspaper,
       },
-
       {
-        title: "Breaking News",
-        url: `/articles/breaking`,
+        title: "ব্রেকিং নিউজ",
+        url: "/articles/breaking",
         icon: Flame,
       },
-      // {
-      //   title: "Featured / Lead News",
-      //   url: `/articles/featured`,
-      //   icon: Star,
-      // },
     ],
   },
 
-  // ৩. ক্যাটাগরি ও লোকেশন অর্গানাইজেশন
+  // ৩. ক্যাটাগরি ও অবস্থান ব্যবস্থাপনা
   {
-    title: "Taxonomy & Location",
+    title: "ক্যাটাগরি ও অবস্থান",
     items: [
       {
-        title: "Categories",
-        url: `/categories`,
+        title: "ক্যাটাগরিসমূহ",
+        url: "/categories",
         icon: LayoutGrid,
       },
       {
-        title: "Divisions & Districts",
-        url: `/locations`,
+        title: "বিভাগ ও জেলা",
+        url: "/locations",
         icon: MapPin,
       },
       {
-        title: "Tags & Keywords",
-        url: `/tags`,
+        title: "ট্যাগ ও কীওয়ার্ড",
+        url: "/tags",
         icon: Tags,
       },
     ],
   },
 
-  // ৪. মিডিয়া ও বিজ্ঞাপন ম্যানেজমেন্ট (নিউজ পোর্টালের আয়ের উৎস)
+  // ৪. মিডিয়া ও বিজ্ঞাপন ব্যবস্থাপনা
   {
-    title: "Media & Ads",
+    title: "মিডিয়া ও বিজ্ঞাপন",
     items: [
       {
-        title: "Media Gallery",
-        url: `$/media`,
+        title: "মিডিয়া গ্যালারি",
+        url: "/media",
         icon: ImageIcon,
       },
       {
-        title: "Ad Placements",
-        url: `/ads`,
+        title: "বিজ্ঞাপন ব্যবস্থাপনা",
+        url: "/ads",
         icon: Megaphone,
       },
     ],
   },
 
-  // ৫. অ্যাডমিন অ্যাকাউন্ট ও সাইট সেটিংস
+  // ৫. সেটিংস ও নিরাপত্তা
   {
-    title: "Settings & Security",
+    title: "সেটিংস ও নিরাপত্তা",
     items: [
       {
         title: "সেটিংস",
-        url: `/settings`,
+        url: "/settings",
         icon: Settings,
-      },
-      {
-        title: "Visit Live Site",
-        url: "/",
-        icon: Globe,
       },
     ],
   },
@@ -112,20 +102,22 @@ export const adminRoutes: SidebarItems = [
 
 // ==========================================
 // SUPER ADMIN ONLY ROUTES
-// (User management is restricted to SUPER_ADMIN)
+// User Management is restricted to SUPER_ADMIN
 // ==========================================
 
 export const superAdminRoutes: SidebarItems = [
   adminRoutes[0],
+
   {
-    title: "User Management",
+    title: "ব্যবহারকারী ব্যবস্থাপনা",
     items: [
       {
-        title: "ব্যবহারকারী",
+        title: "সকল ব্যবহারকারী",
         url: "/administrator/users",
         icon: Users,
       },
     ],
   },
+
   ...adminRoutes.slice(1),
 ];

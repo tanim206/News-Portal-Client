@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LuPanelLeftClose } from "react-icons/lu";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, PanelLeftClose } from "lucide-react";
 
 import {
   Sidebar,
@@ -24,150 +23,37 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 
-import { SidebarItems, UserRole } from "@/types";
+import type { SidebarItems, UserRole } from "@/types";
 import { adminRoutes, superAdminRoutes } from "@/routes/admin.route";
 import UserMenu from "@/components/common/user-manu";
 import NewsPortalLogo from "@/components/common/logo";
 
-// ======================================================
-// 1. SIDEBAR STYLE CONFIGURATION
-// ======================================================
-
-const SIDEBAR_STYLES = {
-  // Main Sidebar
-  sidebar: {
-    background: "bg-[#0c3a1e]",
-    text: "text-[#a3c2b3]",
-  },
-
-  // Logo
-  logo: {
-    background: "bg-[#a3c2b3]/10",
-    text: "text-white",
-    title: "text-white",
-    subtitle: "text-[#a3c2b3]/60",
-  },
-
-  // Group Heading
-  group: {
-    text: "text-white/50",
-  },
-
-  // Main Menu
-  menu: {
-    height: "h-10",
-    radius: "rounded-lg",
-    padding: "px-3",
-
-    inactive: {
-      background: "bg-transparent",
-      text: "text-[#a3c2b3]/80",
-      icon: "text-[#a3c2b3]",
-    },
-
-    active: {
-      background: "!bg-white/5",
-      text: "!text-white",
-      icon: "!text-[#a3e635]",
-    },
-
-    hover: {
-      background: "hover:!bg-[#a3c2b3]/10",
-      text: "hover:!text-white",
-    },
-
-    transition: "transition-all duration-200",
-  },
-
-  // Submenu
-  submenu: {
-    height: "h-9",
-    radius: "rounded-lg",
-    padding: "px-3",
-
-    inactive: {
-      background: "bg-transparent",
-      text: "text-[#a3c2b3]/65",
-    },
-
-    active: {
-      background: "!bg-[#1a4d32]",
-      text: "!text-[#a3e635]",
-    },
-
-    hover: {
-      background: "hover:!bg-[#a3c2b3]/10",
-      text: "hover:!text-white",
-    },
-
-    transition: "transition-all duration-200",
-  },
-
-  // Submenu Decoration
-  submenuDecoration: {
-    border: "border-[#a3c2b3]/20",
-    arrow: "text-[#a3c2b3]/60",
-  },
-
-  // Badge
-  badge: {
-    background: "bg-[#a3e635]/20",
-    text: "text-[#a3e635]",
-  },
-
-  // Collapse Button
-  collapse: {
-    text: "text-[#a3c2b3]/80",
-    hover: "hover:bg-[#a3c2b3]/10 hover:text-white",
-  },
-
-  // Footer
-  footer: {
-    background: "bg-[#0c3a1e]",
-    border: "border-white/10",
-  },
-};
-
-// ======================================================
-// 2. ROLE BASED ROUTES
-// ======================================================
-
 const sidebarRoutes: Partial<Record<UserRole, SidebarItems>> = {
-  SUPER_ADMIN: superAdminRoutes,
   ADMIN: adminRoutes,
+  SUPER_ADMIN: superAdminRoutes,
 };
 
-// ======================================================
-// 3. DASHBOARD SIDEBAR
-// ======================================================
+const activeClass = "!bg-[#205B2C] !text-white [&>svg]:!text-[#A3E635]";
+
+const hoverClass =
+  "hover:!bg-[#174B27] hover:!text-white hover:[&>svg]:!text-[#A3E635]";
 
 export function DashboardSidebar({ role }: { role: UserRole }) {
   const pathname = usePathname();
+  const routes = sidebarRoutes[role] ?? [];
 
-  const routes: SidebarItems = sidebarRoutes[role] || [];
-
-  // ======================================================
-  // 4. ACTIVE ROUTE CHECK
-  // ======================================================
-
-  const isActive = (url: string) => {
-    return pathname === url || pathname.startsWith(`${url}/`);
-  };
-
-  // ======================================================
-  // 5. SUBMENU STATE
-  // ======================================================
+  const isActive = (url: string) =>
+    pathname === url || pathname.startsWith(`${url}/`);
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
 
-    routes.forEach((group) => {
-      group.items.forEach((item) => {
-        const hasActiveChild = item.items?.some((subItem) =>
-          isActive(subItem.url),
-        );
-
-        if ((item.items && isActive(item.url)) || hasActiveChild) {
+    routes.forEach(({ items }) => {
+      items.forEach((item) => {
+        if (
+          item.items?.some((sub) => isActive(sub.url)) ||
+          (item.items?.length && isActive(item.url))
+        ) {
           initial[item.title] = true;
         }
       });
@@ -176,244 +62,127 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
     return initial;
   });
 
-  // Automatically Expand Active Parent
   useEffect(() => {
-    const activeMenus: Record<string, boolean> = {};
+    setOpenMenus((prev) => {
+      const next = { ...prev };
 
-    routes.forEach((group) => {
-      group.items.forEach((item) => {
-        const hasActiveChild = item.items?.some((subItem) =>
-          isActive(subItem.url),
-        );
-
-        if (hasActiveChild) {
-          activeMenus[item.title] = true;
-        }
+      routes.forEach(({ items }) => {
+        items.forEach((item) => {
+          if (item.items?.some((sub) => isActive(sub.url))) {
+            next[item.title] = true;
+          }
+        });
       });
-    });
 
-    setOpenMenus((previous) => ({
-      ...previous,
-      ...activeMenus,
-    }));
+      return next;
+    });
   }, [pathname]);
 
-  // Toggle Submenu
   const toggleMenu = (title: string) => {
-    setOpenMenus((previous) => ({
-      ...previous,
-      [title]: !previous[title],
+    setOpenMenus((prev) => ({
+      ...prev,
+      [title]: !prev[title],
     }));
   };
-
-  // ======================================================
-  // 6. MENU STYLE HELPERS
-  // ======================================================
-
-  const getMenuClass = (active: boolean) => {
-    const style = active
-      ? SIDEBAR_STYLES.menu.active
-      : SIDEBAR_STYLES.menu.inactive;
-
-    return `
-      ${SIDEBAR_STYLES.menu.height}
-      ${SIDEBAR_STYLES.menu.radius}
-      ${SIDEBAR_STYLES.menu.padding}
-      ${SIDEBAR_STYLES.menu.transition}
-      ${style.background}
-      ${style.text}
-      ${SIDEBAR_STYLES.menu.hover.background}
-      ${SIDEBAR_STYLES.menu.hover.text}
-    `;
-  };
-
-  const getSubmenuClass = (active: boolean) => {
-    const style = active
-      ? SIDEBAR_STYLES.submenu.active
-      : SIDEBAR_STYLES.submenu.inactive;
-
-    return `
-      ${SIDEBAR_STYLES.submenu.height}
-      ${SIDEBAR_STYLES.submenu.radius}
-      ${SIDEBAR_STYLES.submenu.padding}
-      ${SIDEBAR_STYLES.submenu.transition}
-      ${style.background}
-      ${style.text}
-      ${SIDEBAR_STYLES.submenu.hover.background}
-      ${SIDEBAR_STYLES.submenu.hover.text}
-    `;
-  };
-
-  // ======================================================
-  // 7. RENDER
-  // ======================================================
 
   return (
     <Sidebar
       collapsible="icon"
       className="
-        [&_[data-sidebar=sidebar]]:bg-[#0c3a1e]
-        [&_[data-sidebar=sidebar]]:text-[#a3c2b3]
+        border-r border-white/[0.07]
+        [&_[data-sidebar=sidebar]]:bg-[#073D20]
+        [&_[data-sidebar=sidebar]]:text-[#C3D5C8]
       "
     >
-      {/* SIDEBAR HEADER */}
+      {/* Header */}
+      <SidebarHeader className="border-b border-white/[0.07] bg-[#073D20] px-3 py-3">
+        <div className="flex h-10 items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden">
+            <NewsPortalLogo />
+          </div>
 
-      <SidebarHeader
-        className={`
-          ${SIDEBAR_STYLES.sidebar.background}
-          ${SIDEBAR_STYLES.sidebar.text}
-          px-3 pb-3 pt-3
-        `}
-      >
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <div className="flex h-10 items-center justify-between gap-2">
-              {/* Logo */}
-
-              <div
-                className="
-                  flex min-w-0 justify-center flex-1 items-center gap-2
-                  overflow-hidden
-                "
-              >
-                <NewsPortalLogo />
-              </div>
-
-              {/* Collapse Button */}
-
-              <SidebarTrigger
-                className={`
-                  hidden size-8 shrink-0 rounded-lg
-                  ${SIDEBAR_STYLES.collapse.text}
-                  ${SIDEBAR_STYLES.collapse.hover}
-                  transition-colors
-                  md:flex
-                `}
-              >
-                <LuPanelLeftClose className="size-[18px]" />
-              </SidebarTrigger>
-            </div>
-          </SidebarMenuItem>
-        </SidebarMenu>
+          <SidebarTrigger className="hidden size-8 rounded-md text-[#9BB5A2] hover:bg-white/10 hover:text-white md:flex">
+            <PanelLeftClose className="size-4" />
+          </SidebarTrigger>
+        </div>
       </SidebarHeader>
 
-      {/* SIDEBAR CONTENT */}
-
-      <SidebarContent
-        className={`
-          ${SIDEBAR_STYLES.sidebar.background}
-          ${SIDEBAR_STYLES.sidebar.text}
-          px-2
-        `}
-      >
+      {/* Navigation */}
+      <SidebarContent className="scrollbar-thin scrollbar-thumb-white/10 bg-[#073D20] px-2 py-3">
         {routes.map((group) => (
-          <SidebarGroup key={group.title} className="py-2">
-            {/* Group Heading */}
-
-            <SidebarGroupLabel
-              className={`
-                px-3 pb-2 pt-1
-                text-[10px] font-semibold
-                uppercase tracking-[0.12em]
-                ${SIDEBAR_STYLES.group.text}
-                group-data-[collapsible=icon]:hidden
-              `}
-            >
+          <SidebarGroup key={group.title} className="py-1.5">
+            <SidebarGroupLabel className="mb-1 h-6 px-2.5 text-[9px] font-semibold uppercase tracking-[0.13em] text-[#8EAD98] group-data-[collapsible=icon]:hidden">
               {group.title}
             </SidebarGroupLabel>
 
             <SidebarGroupContent>
-              <SidebarMenu className="gap-1">
+              <SidebarMenu className="gap-0.5">
                 {group.items.map((item) => {
-                  const hasSubItems = Boolean(
-                    item.items && item.items.length > 0,
-                  );
-
+                  const Icon = item.icon;
+                  const hasSubItems = Boolean(item.items?.length);
                   const active = isActive(item.url);
-
                   const childActive = Boolean(
-                    item.items?.some((subItem) => isActive(subItem.url)),
+                    item.items?.some((sub) => isActive(sub.url)),
                   );
-
                   const parentActive = active || childActive;
-
                   const isOpen = Boolean(openMenus[item.title]);
 
                   return (
                     <SidebarMenuItem key={item.title}>
-                      {/* PARENT MENU WITH SUBMENU */}
-
                       {hasSubItems ? (
                         <>
                           <SidebarMenuButton
                             tooltip={item.title}
                             isActive={parentActive}
                             onClick={() => toggleMenu(item.title)}
-                            className={getMenuClass(parentActive)}
+                            className={`h-8 rounded-md px-2.5 text-[11px] transition-colors duration-150 ${
+                              parentActive ? activeClass : hoverClass
+                            }`}
                           >
-                            <item.icon
-                              className={`
-                                size-[17px] shrink-0
-                                ${
-                                  parentActive
-                                    ? SIDEBAR_STYLES.menu.active.icon
-                                    : SIDEBAR_STYLES.menu.inactive.icon
-                                }
-                              `}
-                            />
+                            <Icon className="size-[15px] shrink-0 text-[#A2B9A9]" />
 
-                            <span
-                              className="
-                                min-w-0 flex-1 truncate
-                                text-xs font-semibold
-                                group-data-[collapsible=icon]:hidden
-                              "
-                            >
+                            <span className="min-w-0 flex-1 truncate font-medium group-data-[collapsible=icon]:hidden">
                               {item.title}
                             </span>
 
                             <ChevronRight
-                              className={`
-                                ml-auto size-4 shrink-0
-                                ${SIDEBAR_STYLES.submenuDecoration.arrow}
-                                transition-transform duration-200
-                                group-data-[collapsible=icon]:hidden
-                                ${isOpen ? "rotate-90" : ""}
-                              `}
+                              className={`size-3.5 shrink-0 text-[#8EAD98] transition-transform duration-200 group-data-[collapsible=icon]:hidden ${
+                                isOpen ? "rotate-90" : ""
+                              }`}
                             />
                           </SidebarMenuButton>
 
-                          {/* Submenu Container */}
-
+                          {/* Submenu */}
                           <div
-                            className={`
-                              grid
-                              transition-[grid-template-rows]
-                              duration-200 ease-in-out
-                              group-data-[collapsible=icon]:hidden
-                              ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}
-                            `}
+                            className={`grid transition-[grid-template-rows] duration-200 group-data-[collapsible=icon]:hidden ${
+                              isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                            }`}
                           >
                             <div className="overflow-hidden">
-                              <SidebarMenuSub
-                                className={`
-                                  mx-3 mt-1 border-l
-                                  ${SIDEBAR_STYLES.submenuDecoration.border}
-                                  px-2 py-1
-                                `}
-                              >
-                                {item.items?.map((subItem) => {
-                                  const subActive = isActive(subItem.url);
+                              <SidebarMenuSub className="mx-3 mt-1 border-l border-white/10 px-2 py-1">
+                                {item.items?.map((sub) => {
+                                  const subActive = isActive(sub.url);
 
                                   return (
-                                    <SidebarMenuSubItem key={subItem.url}>
+                                    <SidebarMenuSubItem key={sub.url}>
                                       <SidebarMenuSubButton
                                         isActive={subActive}
-                                        render={<Link href={subItem.url} />}
-                                        className={getSubmenuClass(subActive)}
+                                        render={<Link href={sub.url} />}
+                                        className={`h-7 rounded-md px-2 text-[10px] transition-colors ${
+                                          subActive
+                                            ? "bg-[#205B2C] !text-white"
+                                            : "text-[#A9C0B1] hover:bg-[#174B27] hover:text-white"
+                                        }`}
                                       >
-                                        <span className="truncate text-xs">
-                                          {subItem.title}
+                                        <span
+                                          className={`size-1.5 shrink-0 rounded-full ${
+                                            subActive
+                                              ? "bg-[#A3E635]"
+                                              : "bg-[#789985]"
+                                          }`}
+                                        />
+                                        <span className="truncate">
+                                          {sub.title}
                                         </span>
                                       </SidebarMenuSubButton>
                                     </SidebarMenuSubItem>
@@ -424,43 +193,24 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
                           </div>
                         </>
                       ) : (
-                        /* NORMAL MENU ITEM */
-
                         <SidebarMenuButton
                           tooltip={item.title}
                           isActive={active}
                           render={<Link href={item.url} />}
-                          className={getMenuClass(active)}
+                          className={`h-8 rounded-md px-2.5 text-[11px] transition-colors duration-150 ${
+                            active ? activeClass : hoverClass
+                          }`}
                         >
-                          <item.icon
-                            className={`
-                              size-[17px] shrink-0
-                              ${
-                                active
-                                  ? SIDEBAR_STYLES.menu.active.icon
-                                  : SIDEBAR_STYLES.menu.inactive.icon
-                              }
-                            `}
-                          />
+                          <Icon className="size-[15px] shrink-0 text-[#A2B9A9]" />
 
-                          <span className="min-w-0 flex-1 truncate text-xs font-medium">
+                          <span className="min-w-0 flex-1 truncate font-medium">
                             {item.title}
                           </span>
                         </SidebarMenuButton>
                       )}
 
-                      {/* MENU BADGE */}
-
                       {item.badge !== undefined && (
-                        <SidebarMenuBadge
-                          className={`
-                            right-2 rounded-md border-0
-                            px-1.5 py-0.5
-                            text-[10px] font-semibold
-                            ${SIDEBAR_STYLES.badge.background}
-                            ${SIDEBAR_STYLES.badge.text}
-                          `}
-                        >
+                        <SidebarMenuBadge className="right-2 h-4 rounded bg-[#A3E635] px-1 text-[9px] font-bold text-[#123D20]">
                           {item.badge}
                         </SidebarMenuBadge>
                       )}
@@ -473,15 +223,20 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
         ))}
       </SidebarContent>
 
-      {/* SIDEBAR FOOTER */}
+      {/* Footer */}
+      <SidebarFooter className="gap-2 border-t border-white/[0.07] p-2">
+        <div className="rounded-lg border border-[#477C3F]/50 bg-gradient-to-br from-[#205B2C] to-[#10451F] p-3 group-data-[collapsible=icon]:hidden">
+          <p className="text-[11px] font-semibold text-white">
+            নিউজ পোর্টাল ব্যবস্থাপনা
+          </p>
+          <p className="mt-1 text-[10px] leading-relaxed text-[#C0D4C8]">
+            আপনার সংবাদ, ক্যাটাগরি ও মিডিয়া সহজেই পরিচালনা করুন।
+          </p>
+          <p className="mt-2 text-[10px] font-semibold text-[#A3E635]">
+            আরও জানুন →
+          </p>
+        </div>
 
-      <SidebarFooter
-        className={`
-          ${SIDEBAR_STYLES.footer.background}
-          ${SIDEBAR_STYLES.footer.border}
-          border-t p-2
-        `}
-      >
         <UserMenu />
       </SidebarFooter>
     </Sidebar>
