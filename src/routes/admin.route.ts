@@ -57,16 +57,12 @@ export const adminRoutes: SidebarItems = [
         url: "/categories",
         icon: LayoutGrid,
       },
-      {
-        title: "বিভাগ ও জেলা",
-        url: "/locations",
-        icon: MapPin,
-      },
-      {
-        title: "ট্যাগ ও কীওয়ার্ড",
-        url: "/tags",
-        icon: Tags,
-      },
+      // {
+      //   title: "বিভাগ ও জেলা",
+      //   url: "/locations",
+      //   icon: MapPin,
+      // },
+    
     ],
   },
 
@@ -113,7 +109,7 @@ export const superAdminRoutes: SidebarItems = [
     items: [
       {
         title: "সকল ব্যবহারকারী",
-        url: "/administrator/users",
+        url: "/users",
         icon: Users,
       },
     ],
